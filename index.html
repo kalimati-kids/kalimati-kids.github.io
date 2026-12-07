@@ -38,7 +38,7 @@
   .screen{
     position:absolute;inset:var(--barpad,0px) 0 0 0;display:flex;flex-direction:column;overflow-y:auto;
     -webkit-overflow-scrolling:touch;
-    padding:calc(10px + env(safe-area-inset-top)) 14px calc(10px + env(safe-area-inset-bottom));
+    padding:calc(12px + env(safe-area-inset-top)) 14px calc(22px + env(safe-area-inset-bottom));
     opacity:0;pointer-events:none;transform:translateY(12px) scale(.99);
     transition:opacity .26s ease, transform .26s ease;
   }
@@ -2447,6 +2447,9 @@
     function hide(){ bar.hidden = true; syncPad(); var m=$("mute"); if(m){ m.style.top = ""; } }
     window.addEventListener("resize", syncPad);
     window.addEventListener("orientationchange", function(){ setTimeout(syncPad, 250); });
+    try { if (window.ResizeObserver){ new ResizeObserver(function(){ syncPad(); }).observe(bar); } } catch(e){}
+    if (document.fonts && document.fonts.ready){ document.fonts.ready.then(function(){ syncPad(); }); }
+    [300, 1200, 2400].forEach(function(t){ setTimeout(syncPad, t); });
     window.addEventListener("beforeinstallprompt", function(e){ e.preventDefault(); deferred = e; show(); });
     window.addEventListener("appinstalled", function(){ localStorage.setItem("kalimati.installbar.off","1"); hide(); });
     btn.addEventListener("click", function(){

@@ -1417,7 +1417,7 @@
     $("l-ar").textContent = item.ar;
     $("l-sen").textContent = sec.letter ? (item.e + " " + item.s) : item.s;
     $("l-sar").textContent = item.sa;
-    $("l-count").textContent = (cur.idx + 1) + " / " + sec.items.length;
+    $("l-count").textContent = "\u2066" + (cur.idx + 1) + " / " + sec.items.length + "\u2069";
     $("l-all").textContent = sec.letter ? "🎧 اسمع كل الحروف" : "🎧 اسمع كل الكلمات";
     $("l-bar").style.width = ((cur.idx + 1) / sec.items.length * 100) + "%";
 
@@ -1496,7 +1496,7 @@
 
     $("q-en").textContent = item.en;
     $("q-ar").textContent = item.ar;
-    $("q-count").textContent = (quiz.qi + 1) + " / " + quiz.list.length;
+    $("q-count").textContent = "\u2066" + (quiz.qi + 1) + " / " + quiz.list.length + "\u2069";
     $("q-bar").style.width = ((quiz.qi + 1) / quiz.list.length * 100) + "%";
 
     var box = $("q-opts");

@@ -399,16 +399,18 @@
 .aboutwrap{background:#FDFBF7;padding:14px 14px 28px;position:relative;z-index:2}
   .aboutwrap .about{margin:0 auto;max-width:720px}
   #installbar{
-    position:sticky;top:0;z-index:60;display:flex;align-items:center;gap:12px;
-    padding:14px 16px;background:linear-gradient(135deg,#7B1F1F,#A83232);color:#FFF8EC;
-    box-shadow:0 8px 22px rgba(90,30,30,.28);direction:rtl;
+    position:sticky;top:0;z-index:60;display:flex;align-items:center;gap:8px;
+    padding:7px 10px;background:linear-gradient(135deg,#8C2B2B,#A83232);color:#FFF8EC;
+    box-shadow:0 4px 12px rgba(90,30,30,.22);direction:rtl;
   }
-  #installbar .ib-txt{flex:1;font-size:clamp(16px,2.1vh,20px);font-weight:800;line-height:1.35}
+  #installbar .ib-txt{flex:1;min-width:0;font-size:clamp(12px,1.65vh,15px);font-weight:800;line-height:1.5;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   #ib-btn{
-    flex:0 0 auto;border:0;border-radius:18px;padding:14px 22px;font-family:inherit;
-    font-size:clamp(16px,2.1vh,20px);font-weight:900;background:#F3C87A;color:#5A1A1A;cursor:pointer;
-    box-shadow:0 8px 18px rgba(0,0,0,.18);
+    flex:0 0 auto;border:0;border-radius:14px;padding:7px 14px;font-family:inherit;
+    font-size:clamp(12px,1.65vh,15px);font-weight:900;background:#F3C87A;color:#5A1A1A;cursor:pointer;
+    box-shadow:0 4px 10px rgba(0,0,0,.16);white-space:nowrap;
   }
+  #ib-x{font-size:16px}
   #ib-btn:active{transform:scale(.97)}
   #ib-x{flex:0 0 auto;background:transparent;border:0;color:#FFF8EC;font-size:20px;opacity:.8;cursor:pointer}
 </style>
@@ -438,9 +440,10 @@
 @keyframes lspulse{
   0%,100%{box-shadow:0 14px 30px rgba(224,142,43,.30), inset 0 2px 0 rgba(255,255,255,.5)}
   50%{box-shadow:0 16px 42px rgba(224,142,43,.55), inset 0 2px 0 rgba(255,255,255,.5)}}
-.lshint{font-size:clamp(13px,1.8vh,16px);font-weight:800;color:#6E7488}
-.lsar{background:rgba(255,255,255,.92);border:1px solid #ECEEF4;border-radius:999px;padding:9px 18px;
-  font-family:inherit;font-weight:800;color:#4C5468;font-size:clamp(12px,1.7vh,15px);cursor:pointer}
+.lshint{font-size:clamp(13px,1.8vh,16px);font-weight:800;color:#6E7488;line-height:1.7;text-align:center;padding:0 10px}
+.lsar{background:rgba(255,255,255,.95);border:1px solid #E3E7F0;border-radius:999px;padding:11px 22px;
+  font-family:inherit;font-weight:800;color:#4C5468;font-size:clamp(13px,1.75vh,16px);cursor:pointer;
+  line-height:1.5;white-space:nowrap;min-height:46px;display:inline-flex;align-items:center;gap:8px}
 .lsar:active{transform:scale(.97)}
 @keyframes popgood{0%{transform:scale(1)}45%{transform:scale(1.12)}100%{transform:scale(1)}}
 .opt.good{animation:popgood .5s ease}
@@ -462,7 +465,7 @@
 
 <div id="app">
 <div id="installbar" hidden>
-  <div class="ib-txt">ثبّت «كلماتي» على شاشتك — يفتح بضغطة واحدة من غير نت</div>
+  <div class="ib-txt">ثبّت «كلماتي» على شاشتك — يفتح من غير نت</div>
   <button id="ib-btn" type="button">ثبّت التطبيق</button>
   <button id="ib-x" type="button" aria-label="إغلاق">✕</button>
 </div>
@@ -567,7 +570,7 @@
     <div class="lshero">
       <button class="lsplay" id="ls-play" aria-label="اسمع الكلمة">🔊</button>
       <div class="lshint">اسمع الكلمة واختار الصورة الصح</div>
-      <button class="lsar" id="ls-ar">🎧 بالعربي كمان</button>
+      <button class="lsar" id="ls-ar"><span>🎧</span> بالعربي كمان</button>
     </div>
     <div class="opts" id="ls-opts"></div>
     <div class="lsresult" id="ls-result" hidden>

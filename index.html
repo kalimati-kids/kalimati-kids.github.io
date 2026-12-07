@@ -1413,6 +1413,27 @@
   function srcFor(secId, idx, kind){ return "audio/" + secId + "-" + idx + "-" + kind + ".mp3"; }
 
   var pendingPlay = null;
+  /* whole-file playback: the clip is fetched into memory first and played from a
+     blob URL, so a slow or stalling connection can never cut the end of a word */
+  var clipURL = {}, clipReq = {};
+  function clipSrc(src){
+    if (clipURL[src]) return Promise.resolve(clipURL[src]);
+    if (!window.fetch || !window.URL || !URL.createObjectURL) return Promise.resolve(src);
+    if (clipReq[src]) return clipReq[src];
+    clipReq[src] = fetch(src, { cache: "force-cache" }).then(function(r){
+      if (!r.ok) throw new Error("http " + r.status);
+      return r.blob();
+    }).then(function(b){
+      var u = URL.createObjectURL(b);
+      clipURL[src] = u;
+      return u;
+    }).catch(function(){
+      clipURL[src] = src;
+      return src;
+    });
+    return clipReq[src];
+  }
+
   function playFiles(list){
     var i = 0, failed = 0;
     pendingPlay = null;
@@ -1423,14 +1444,17 @@
     var next = function(){
       if (i >= list.length){ duck(false); clearTimeout(duckTimer); return; }
       var src = list[i++];
-      player.volume = 1.0;
-      player.src = src;
-      var p = null;
-      try { p = player.play(); } catch(e){ p = null; }
-      if (p && p.catch) p.catch(function(err){
-        if (err && err.name === "NotAllowedError"){ pendingPlay = list; return; }
-        failed++;
-        if (failed === 1) toast("الصوت مش شغال — اتأكد من النت مرة واحدة");
+      if (i < list.length) clipSrc(list[i]);          /* warm the next clip while this one plays */
+      clipSrc(src).then(function(u){
+        player.volume = 1.0;
+        player.src = u;
+        var p = null;
+        try { p = player.play(); } catch(e){ p = null; }
+        if (p && p.catch) p.catch(function(err){
+          if (err && err.name === "NotAllowedError"){ pendingPlay = list; return; }
+          failed++;
+          if (failed === 1) toast("الصوت مش شغال — اتأكد من النت مرة واحدة");
+        });
       });
     };
     player.onended = function(){ setTimeout(next, 80); };
@@ -1452,10 +1476,8 @@
     kinds.forEach(function(k){
       var s = srcFor(secId, idx, k);
       if (preloaded[s]) return;
-      var a = new Audio();
-      a.preload = "auto";
-      a.src = s;
-      preloaded[s] = a;
+      preloaded[s] = true;
+      clipSrc(s);                       /* pull the whole clip into memory up front */
     });
   }
 

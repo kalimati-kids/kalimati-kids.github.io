@@ -1662,6 +1662,7 @@
     q.opts.forEach(function(oi){
       var b = document.createElement("button");
       b.className = "opt";
+      b.dataset.oi = oi;
       b.innerHTML = visualHTML(sec.items[oi]);
       b.addEventListener("click", function(){ answer(b, oi === q.correct); });
       box.appendChild(b);
@@ -1686,11 +1687,23 @@
         else finish();
       }, 800);
     } else {
+      quiz.locked = true;
       quiz.tries++;
       btn.classList.remove("bad");
       void btn.offsetWidth;
       btn.classList.add("bad");
       sfx("no");
+      var sec = SECTIONS[cur.sec];
+      var q = quiz.list[quiz.qi];
+      var box = $("q-opts");
+      for (var k = 0; k < box.children.length; k++){
+        if (Number(box.children[k].dataset.oi) === q.correct) box.children[k].classList.add("good");
+      }
+      setTimeout(function(){ playWord(sec.id, q.correct); }, 220);
+      setTimeout(function(){
+        quiz.qi++;
+        if (quiz.qi < quiz.list.length) renderQ(); else finish();
+      }, 1600);
     }
   }
 
@@ -1770,6 +1783,7 @@
     q.opts.forEach(function(oi){
       var b = document.createElement("button");
       b.className = "opt";
+      b.dataset.oi = oi;
       b.innerHTML = visualHTML(sec.items[oi]);
       b.addEventListener("click", function(){ lsAnswer(b, oi === q.ii); });
       box.appendChild(b);
@@ -1790,9 +1804,19 @@
         if (ls.i < ls.list.length) renderListen(); else lsFinish();
       }, 1250);
     } else {
+      ls.locked = true;
       ls.tries++;
       btn.classList.remove("bad"); void btn.offsetWidth; btn.classList.add("bad");
       sfx("no");
+      var box = $("ls-opts");
+      for (var k = 0; k < box.children.length; k++){
+        if (Number(box.children[k].dataset.oi) === q.ii) box.children[k].classList.add("good");
+      }
+      setTimeout(function(){ lsWord("en"); }, 220);
+      setTimeout(function(){
+        ls.i++;
+        if (ls.i < ls.list.length) renderListen(); else lsFinish();
+      }, 1600);
     }
   }
 

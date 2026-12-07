@@ -136,6 +136,11 @@
   /* ---------- shared ---------- */
   #s-learn.on, #s-quiz.on{background:linear-gradient(180deg,var(--soft,#FFFFFF) 0%,rgba(255,255,255,0) 46%)}
   .top{display:flex;align-items:center;gap:10px;height:44px;flex:0 0 auto;padding-left:44px}
+  /* small brand mark at the top of every inner screen */
+  .top .tlogo{width:26px;height:26px;flex:0 0 auto;border-radius:9px;overflow:hidden;
+    box-shadow:0 3px 8px rgba(226,170,70,.28);line-height:0}
+  .top .tlogo svg{width:100%;height:100%;display:block}
+
   .ic{
     width:44px;height:44px;border-radius:14px;border:0;background:#fff;box-shadow:0 4px 14px rgba(24,26,42,.07);
     font-size:19px;color:#5B6172;display:grid;place-items:center;cursor:pointer;font-family:inherit;
@@ -1364,6 +1369,21 @@
   music.on = savedMusicOn();
   music.setBtn();
   $("mute").addEventListener("click", function(){ music.toggle(); if (music.on) sfx("tap"); });
+
+  /* brand mark on every inner screen (home already carries the big logo) */
+  (function(){
+    var src = document.querySelector(".mark svg");
+    if (!src) return;
+    var html = src.outerHTML;
+    Array.prototype.forEach.call(document.querySelectorAll(".screen .top"), function(t){
+      if (t.querySelector(".tlogo")) return;
+      var sp = document.createElement("span");
+      sp.className = "tlogo"; sp.setAttribute("aria-hidden", "true");
+      sp.innerHTML = html;
+      t.insertBefore(sp, t.firstChild);
+    });
+  })();
+
 
   /* ducking: the bed drops while a voice clip speaks, then comes back up */
   var duckTimer = null;

@@ -1354,8 +1354,6 @@
     return null;
   }
   function playWord(secId, idx){
-    var sec = secById(secId);
-    if (sec && sec.letter){ playFiles([srcFor(secId, idx, "arw")]); return; }
     // english clip then arabic clip, so each language can be replaced on its own
     playFiles([srcFor(secId, idx, "en"), srcFor(secId, idx, "ar")]);
   }
@@ -1363,7 +1361,7 @@
 
   function preloadCard(secId, idx){
     var sec = secById(secId);
-    var kinds = (sec && sec.letter) ? ["arw","sar"] : ["en","ar","sar"];
+    var kinds = ["en","ar","sar"];
     kinds.forEach(function(k){
       var s = srcFor(secId, idx, k);
       if (preloaded[s]) return;
@@ -1498,7 +1496,7 @@
     var sec = SECTIONS[cur.sec];
     var urls = [];
     sec.items.forEach(function(_, i){
-      if (sec.letter){ urls.push(srcFor(sec.id, i, "ar")); urls.push(srcFor(sec.id, i, "s")); }
+      if (sec.letter){ urls.push(srcFor(sec.id, i, "en")); urls.push(srcFor(sec.id, i, "ar")); urls.push(srcFor(sec.id, i, "s")); }
       else { urls.push(srcFor(sec.id, i, "en")); urls.push(srcFor(sec.id, i, "ar")); }
     });
     playFiles(urls);

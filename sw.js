@@ -1,7 +1,8 @@
 /* كلماتي — offline cache. Bump CACHE on every deploy. */
-const CACHE = "kalimati-v76";
+const CACHE = "kalimati-v77";
 const CORE = [
-  "./", "index.html", "manifest.json", "icon-192.png", "icon-512.png",
+  "./", "index.html", "play.html", "manifest.json", "icon-180.png", "icon-192.png", "icon-512.png",
+  "audio-manifest.json",
   "fonts/cairo-ar.woff2", "fonts/lalezar-ar.woff2", "fonts/lalezar-lat.woff2",
   "audio/silent.mp3", "audio/welcome-ar.mp3", "audio/praise-ar.mp3",
   "audio/praise1-ar.mp3", "audio/praise2-ar.mp3", "audio/praise3-ar.mp3"
@@ -14,11 +15,43 @@ self.addEventListener("install", function(e){
 });
 
 
+var warming = false;
+function warmAudio(){
+  if (warming) return;
+  warming = true;
+  caches.open(CACHE).then(function(c){
+    return c.match("audio-manifest.json").then(function(r){
+      return r ? r.json() : fetch("audio-manifest.json").then(function(x){ return x.json(); });
+    }).then(function(list){
+      var i = 0, CONC = 4;
+      function next(){
+        if (i >= list.length) return;
+        var batch = list.slice(i, i + CONC);
+        i += CONC;
+        Promise.all(batch.map(function(u){
+          return c.match(u).then(function(hit){
+            if (hit) return;
+            return fetch(u, {cache:"no-store"}).then(function(res){
+              if (res && res.status === 200) return c.put(u, res.clone());
+            }).catch(function(){});
+          });
+        })).then(next).catch(function(){});
+      }
+      next();
+    });
+  }).catch(function(){}).then(function(){ warming = false; });
+}
+
+self.addEventListener("message", function(e){
+  if (e.data && e.data.type === "warm-audio") warmAudio();
+});
+
+
 self.addEventListener("activate", function(e){
   e.waitUntil(
     caches.keys().then(function(keys){
       return Promise.all(keys.map(function(k){ if (k !== CACHE) return caches.delete(k); }));
-    }).then(function(){ return self.clients.claim(); })
+    }).then(function(){ return self.clients.claim(); }).then(function(){ setTimeout(warmAudio, 3000); })
   );
 });
 

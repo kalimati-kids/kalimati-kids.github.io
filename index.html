@@ -1303,7 +1303,7 @@
         if (failed === 1) toast("الصوت مش شغال — اتأكد من النت مرة واحدة");
       });
     };
-    player.onended = function(){ setTimeout(next, 160); };
+    player.onended = function(){ setTimeout(next, 80); };
     next();
   }
   function secById(id){
@@ -1312,14 +1312,14 @@
   }
   function playWord(secId, idx){
     var sec = secById(secId);
-    if (sec && sec.letter) playFiles([srcFor(secId, idx, "ar"), srcFor(secId, idx, "s")]);
-    else playFiles([srcFor(secId, idx, "en"), srcFor(secId, idx, "ar")]);
+    // one pre-rendered file per word: no network gap between the english and the arabic
+    playFiles([srcFor(secId, idx, (sec && sec.letter) ? "arw" : "enar")]);
   }
   function playSentence(secId, idx, suf){ playFiles([srcFor(secId, idx, suf || "s")]); }
 
   function preloadCard(secId, idx){
     var sec = secById(secId);
-    var kinds = (sec && sec.letter) ? ["ar","s","sar"] : ["en","ar","s"];
+    var kinds = (sec && sec.letter) ? ["arw","sar"] : ["enar","sar"];
     kinds.forEach(function(k){
       var s = srcFor(secId, idx, k);
       if (preloaded[s]) return;
@@ -2074,6 +2074,7 @@
   if (document.fonts && document.fonts.load){ try { document.fonts.load('190px KEmoji'); } catch(e){} }
   renderHome();
   show("home");
+  setTimeout(function(){ preloadCard(SECTIONS[0].id, 0); preloadCard(SECTIONS[0].id, 1); }, 600);
 
   /* ---------------- welcome voice (banner button) ---------------- */
   var welcomeAudio = new Audio("audio/welcome-ar.mp3");

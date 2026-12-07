@@ -430,7 +430,7 @@
 .sec.locked .lockbadge{display:block}
 .sec .stars{position:absolute;top:8px;right:10px;font-size:12px;letter-spacing:1px;opacity:0;transition:.25s}
 .sec.done .stars{opacity:1}
-.lshero{display:flex;flex-direction:column;align-items:center;gap:10px;margin:8px 0 14px}
+.lshero{display:flex;flex-direction:column;align-items:center;gap:clamp(18px,3vh,26px);margin:8px 0 14px}
 .lsplay{width:clamp(96px,19vh,128px);height:clamp(96px,19vh,128px);border-radius:50%;border:0;cursor:pointer;
   background:radial-gradient(circle at 34% 28%,#FFE9BE,#F5B24C 58%,#E08E2B);color:#fff;
   font-size:clamp(36px,7.6vh,52px);line-height:1;display:flex;align-items:center;justify-content:center;
@@ -440,7 +440,7 @@
 @keyframes lspulse{
   0%,100%{box-shadow:0 14px 30px rgba(224,142,43,.30), inset 0 2px 0 rgba(255,255,255,.5)}
   50%{box-shadow:0 16px 42px rgba(224,142,43,.55), inset 0 2px 0 rgba(255,255,255,.5)}}
-.lshint{font-size:clamp(13px,1.8vh,16px);font-weight:800;color:#6E7488;line-height:1.7;text-align:center;padding:0 10px}
+.lshint{font-size:clamp(13px,1.8vh,16px);font-weight:800;color:#6E7488;line-height:1.7;text-align:center;padding:4px 10px 0}
 .lsar{background:rgba(255,255,255,.95);border:1px solid #E3E7F0;border-radius:999px;padding:11px 22px;
   font-family:inherit;font-weight:800;color:#4C5468;font-size:clamp(13px,1.75vh,16px);cursor:pointer;
   line-height:1.5;white-space:nowrap;min-height:46px;display:inline-flex;align-items:center;gap:8px}

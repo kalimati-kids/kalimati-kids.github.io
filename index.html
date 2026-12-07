@@ -1410,6 +1410,9 @@
   player.volume = 1.0;            // full level: clips are already loudness-boosted
   var preloaded = {};
 
+  /* sections whose only correct voice is the user's own Arabic recording */
+  function arOnly(sec){ return !!sec && (sec.letter === true || sec.id === "numbers"); }
+
   function srcFor(secId, idx, kind){ return "audio/" + secId + "-" + idx + "-" + kind + ".mp3"; }
 
   var pendingPlay = null;
@@ -1466,8 +1469,8 @@
   }
   function playWord(secId, idx){
     var sec = secById(secId);
-    // letters: the Arabic clip is the reference pronunciation, there is no English letter clip
-    if (sec && sec.letter){ playFiles([srcFor(secId, idx, "ar")]); return; }
+    // letters and numbers: the Arabic clip is the only correct pronunciation
+    if (arOnly(sec)){ playFiles([srcFor(secId, idx, "ar")]); return; }
     // english clip then arabic clip, so each language can be replaced on its own
     playFiles([srcFor(secId, idx, "en"), srcFor(secId, idx, "ar")]);
   }
@@ -1579,7 +1582,7 @@
     $("l-sen").textContent = sec.letter ? (item.e + " " + item.s) : item.s;
     $("l-sar").textContent = item.sa;
     $("l-count").textContent = "\u2066" + (cur.idx + 1) + " / " + sec.items.length + "\u2069";
-    $("l-all").textContent = sec.letter ? "🎧 اسمع كل الحروف" : "🎧 اسمع كل الكلمات";
+    $("l-all").textContent = sec.letter ? "🎧 اسمع كل الحروف" : (sec.id === "numbers" ? "🎧 اسمع كل الأرقام" : "🎧 اسمع كل الكلمات");
     $("l-bar").style.width = ((cur.idx + 1) / sec.items.length * 100) + "%";
 
     var card = $("l-card");
@@ -1613,7 +1616,7 @@
     var sec = SECTIONS[cur.sec];
     var urls = [];
     sec.items.forEach(function(_, i){
-      if (sec.letter){ urls.push(srcFor(sec.id, i, "ar")); }
+      if (arOnly(sec)){ urls.push(srcFor(sec.id, i, "ar")); }
       else { urls.push(srcFor(sec.id, i, "en")); urls.push(srcFor(sec.id, i, "ar")); }
     });
     playFiles(urls);
@@ -1770,8 +1773,8 @@
     var q = ls.list[ls.i];
     if (!q) return;
     var sec = SECTIONS[q.si];
-    // in the letters section every speaker plays the Arabic reference clip
-    if (sec.letter) kind = "ar";
+    // in letters and numbers every speaker plays the Arabic reference clip
+    if (arOnly(sec)) kind = "ar";
     playFiles([srcFor(sec.id, q.ii, kind)]);
   }
 

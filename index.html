@@ -372,7 +372,9 @@
     .sec b{font-size:clamp(12.5px,1.9vh,15px);letter-spacing:-.2px}
     .sec small{font-size:7.5px;letter-spacing:.5px;margin-top:-3px}
     .sec .cnt2{font-size:8px;padding:1px 7px;bottom:4px}
+    .hlinks{margin-top:0;font-size:9px;gap:5px}
   }
+  #l-count,#q-count{direction:ltr;unicode-bidi:isolate}
 
   /* ---------- short screens: keep all four cards fully visible ---------- */
   @media (max-height: 700px){
@@ -1416,6 +1418,7 @@
     $("l-sen").textContent = sec.letter ? (item.e + " " + item.s) : item.s;
     $("l-sar").textContent = item.sa;
     $("l-count").textContent = (cur.idx + 1) + " / " + sec.items.length;
+    $("l-all").textContent = sec.letter ? "🎧 اسمع كل الحروف" : "🎧 اسمع كل الكلمات";
     $("l-bar").style.width = ((cur.idx + 1) / sec.items.length * 100) + "%";
 
     var card = $("l-card");

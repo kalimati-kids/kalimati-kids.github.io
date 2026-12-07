@@ -398,6 +398,19 @@
   }
 .aboutwrap{background:#FDFBF7;padding:14px 14px 28px;position:relative;z-index:2}
   .aboutwrap .about{margin:0 auto;max-width:720px}
+  #installbar{
+    position:sticky;top:0;z-index:60;display:flex;align-items:center;gap:12px;
+    padding:14px 16px;background:linear-gradient(135deg,#7B1F1F,#A83232);color:#FFF8EC;
+    box-shadow:0 8px 22px rgba(90,30,30,.28);direction:rtl;
+  }
+  #installbar .ib-txt{flex:1;font-size:clamp(16px,2.1vh,20px);font-weight:800;line-height:1.35}
+  #ib-btn{
+    flex:0 0 auto;border:0;border-radius:18px;padding:14px 22px;font-family:inherit;
+    font-size:clamp(16px,2.1vh,20px);font-weight:900;background:#F3C87A;color:#5A1A1A;cursor:pointer;
+    box-shadow:0 8px 18px rgba(0,0,0,.18);
+  }
+  #ib-btn:active{transform:scale(.97)}
+  #ib-x{flex:0 0 auto;background:transparent;border:0;color:#FFF8EC;font-size:20px;opacity:.8;cursor:pointer}
 </style>
 
 <style id="km-pro">
@@ -448,6 +461,12 @@
 
 
 <div id="app">
+<div id="installbar" hidden>
+  <div class="ib-txt">ثبّت «كلماتي» على شاشتك — يفتح بضغطة واحدة من غير نت</div>
+  <button id="ib-btn" type="button">ثبّت التطبيق</button>
+  <button id="ib-x" type="button" aria-label="إغلاق">✕</button>
+</div>
+
 
   <section class="screen on" id="s-home">
     <div class="hero">
@@ -837,7 +856,7 @@
         "en": "light blue",
         "ar": "سماوي",
         "s": "The sea is light blue.",
-        "sa": "البحر سماوي."
+        "sa": "البحر أزرق فاتح."
       },
       {
         "col": "#D9A93C",
@@ -935,7 +954,7 @@
         "en": "nine",
         "ar": "تسعة",
         "s": "Nine balloons fly.",
-        "sa": "تسع بالونات بتطير."
+        "sa": "تسعة بالونات بتطير."
       },
       {
         "n": "10",
@@ -949,7 +968,7 @@
         "en": "eleven",
         "ar": "أحد عشر",
         "s": "Eleven players run.",
-        "sa": "حداشر لاعب بيلعبوا كورة."
+        "sa": "حداشر لاعب بيجري."
       },
       {
         "n": "12",
@@ -2346,6 +2365,26 @@
     if (document.hidden) music.stop();
     else if (music.on) music.start();
   });
+  /* ---------- install banner ---------- */
+  (function(){
+    var bar=$("installbar"), btn=$("ib-btn"), x=$("ib-x");
+    if(!bar) return;
+    var standalone = (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) || window.navigator.standalone === true;
+    if(standalone || localStorage.getItem("kalimati.installbar.off") === "1") return;
+    var deferred = null;
+    function show(){ bar.hidden = false; var m=$("mute"); if(m){ m.style.top = (bar.offsetHeight + 10) + "px"; } }
+    function hide(){ bar.hidden = true; var m=$("mute"); if(m){ m.style.top = ""; } }
+    window.addEventListener("beforeinstallprompt", function(e){ e.preventDefault(); deferred = e; show(); });
+    window.addEventListener("appinstalled", function(){ localStorage.setItem("kalimati.installbar.off","1"); hide(); });
+    btn.addEventListener("click", function(){
+      if(deferred){ deferred.prompt(); deferred.userChoice.then(function(){ deferred = null; }); return; }
+      var ua = navigator.userAgent || "";
+      if(/iPhone|iPad|iPod/i.test(ua)){ toast("من زرار المشاركة تحت: «إضافة إلى الشاشة الرئيسية»"); }
+      else { toast("من قائمة المتصفح ⋮ اختار «تثبيت التطبيق»"); }
+    });
+    x.addEventListener("click", function(){ localStorage.setItem("kalimati.installbar.off","1"); hide(); });
+    if(!standalone){ setTimeout(show, 400); }
+  })();
 })();
 </script>
   <script>

@@ -1,5 +1,5 @@
 /* كلماتي — offline cache. Bump CACHE on every deploy. */
-const CACHE = "kalimati-v67";
+const CACHE = "kalimati-v68";
 const CORE = [
   "./", "index.html", "manifest.json", "icon-192.png", "icon-512.png",
   "fonts/cairo-ar.woff2", "fonts/lalezar-ar.woff2", "fonts/lalezar-lat.woff2",
@@ -7,10 +7,12 @@ const CORE = [
   "audio/praise1-ar.mp3", "audio/praise2-ar.mp3", "audio/praise3-ar.mp3"
 ];
 
+
 self.addEventListener("install", function(e){
   self.skipWaiting();
   e.waitUntil(caches.open(CACHE).then(function(c){ return c.addAll(CORE); }).catch(function(){}));
 });
+
 
 self.addEventListener("activate", function(e){
   e.waitUntil(
@@ -20,11 +22,13 @@ self.addEventListener("activate", function(e){
   );
 });
 
+
 self.addEventListener("fetch", function(e){
   var req = e.request;
   if (req.method !== "GET") return;
   var url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
+
 
   var isMedia = /\.(mp3|woff2|png)$/.test(url.pathname);
   if (isMedia){
@@ -40,6 +44,7 @@ self.addEventListener("fetch", function(e){
     return;
   }
 
+
   if (req.mode === "navigate" || /\.html$/.test(url.pathname)){
     e.respondWith(
       fetch(req).then(function(res){
@@ -53,5 +58,7 @@ self.addEventListener("fetch", function(e){
     return;
   }
 
+
   e.respondWith(caches.match(req).then(function(hit){ return hit || fetch(req); }));
 });
+

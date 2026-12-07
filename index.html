@@ -399,6 +399,47 @@
 .aboutwrap{background:#FDFBF7;padding:14px 14px 28px;position:relative;z-index:2}
   .aboutwrap .about{margin:0 auto;max-width:720px}
 </style>
+
+<style id="km-pro">
+/* ===== progress + listen game ===== */
+.gamebar{display:flex;justify-content:center;margin:2px 0 12px}
+.gamebtn{display:inline-flex;align-items:center;gap:10px;border:0;border-radius:999px;padding:14px 24px;
+  font-family:inherit;font-size:clamp(15px,2.1vh,20px);font-weight:900;color:#fff;cursor:pointer;
+  background:linear-gradient(135deg,#7C93FF,#4F6BFF);
+  box-shadow:0 12px 26px rgba(79,107,255,.32), inset 0 1px 0 rgba(255,255,255,.4);
+  transition:transform .18s ease,box-shadow .18s ease}
+.gamebtn:active{transform:scale(.96);box-shadow:0 6px 14px rgba(79,107,255,.28)}
+.sec.locked{filter:grayscale(.6);opacity:.8}
+.sec.locked .bubble{opacity:.5}
+.sec .lockbadge{position:absolute;top:8px;left:10px;font-size:15px;display:none}
+.sec.locked .lockbadge{display:block}
+.sec .stars{position:absolute;top:8px;right:10px;font-size:12px;letter-spacing:1px;opacity:0;transition:.25s}
+.sec.done .stars{opacity:1}
+.lshero{display:flex;flex-direction:column;align-items:center;gap:10px;margin:8px 0 14px}
+.lsplay{width:clamp(96px,19vh,128px);height:clamp(96px,19vh,128px);border-radius:50%;border:0;cursor:pointer;
+  background:radial-gradient(circle at 34% 28%,#FFE9BE,#F5B24C 58%,#E08E2B);color:#fff;
+  font-size:clamp(36px,7.6vh,52px);line-height:1;display:flex;align-items:center;justify-content:center;
+  box-shadow:0 14px 30px rgba(224,142,43,.32), inset 0 2px 0 rgba(255,255,255,.5);
+  animation:lspulse 2.6s ease-in-out infinite;transition:transform .16s ease}
+.lsplay:active{transform:scale(.94)}
+@keyframes lspulse{
+  0%,100%{box-shadow:0 14px 30px rgba(224,142,43,.30), inset 0 2px 0 rgba(255,255,255,.5)}
+  50%{box-shadow:0 16px 42px rgba(224,142,43,.55), inset 0 2px 0 rgba(255,255,255,.5)}}
+.lshint{font-size:clamp(13px,1.8vh,16px);font-weight:800;color:#6E7488}
+.lsar{background:rgba(255,255,255,.92);border:1px solid #ECEEF4;border-radius:999px;padding:9px 18px;
+  font-family:inherit;font-weight:800;color:#4C5468;font-size:clamp(12px,1.7vh,15px);cursor:pointer}
+.lsar:active{transform:scale(.97)}
+@keyframes popgood{0%{transform:scale(1)}45%{transform:scale(1.12)}100%{transform:scale(1)}}
+.opt.good{animation:popgood .5s ease}
+.lsresult{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+  background:rgba(18,20,30,.45);z-index:9;padding:18px}
+.lsresult[hidden]{display:none}
+.lsr{background:#fff;border-radius:26px;padding:22px 24px;text-align:center;width:100%;max-width:340px;
+  box-shadow:0 24px 60px rgba(0,0,0,.28)}
+.lsr .bigstars{font-size:32px;letter-spacing:4px;line-height:1.2}
+.lsr .score{font-size:19px;font-weight:900;color:#20232E;margin:8px 0 14px}
+.lsr .primary,.lsr .ghost{width:100%;margin-top:8px}
+</style>
 </head>
 <body>
 <button id="mute" aria-label="كتم الموسيقى">🎵</button>
@@ -440,6 +481,7 @@
         <p>أهلًا بيك في كلماتي!</p>
         <button class="wbtn" id="w-go">يلا نبدأ</button>
       </div>
+      <div class="gamebar"><button class="gamebtn" id="g-listen"><span class="ico">🎧</span> العب: اسمع واختار</button></div>
       <div class="pts" id="pts">⭐ نقاطي ٠</div>
     </div>
     <div class="grid" id="grid"></div>
@@ -494,6 +536,29 @@
       </div>
     </div>
     <div class="opts" id="q-opts"></div>
+  </section>
+
+  <section class="screen" id="s-listen">
+    <div class="top">
+      <button class="ic" id="ls-back" aria-label="رجوع">✕</button>
+      <div class="ttl">اسمع واختار</div>
+      <div class="cnt" id="ls-count">١ / ١٠</div>
+    </div>
+    <div class="bar"><i id="ls-bar"></i></div>
+    <div class="lshero">
+      <button class="lsplay" id="ls-play" aria-label="اسمع الكلمة">🔊</button>
+      <div class="lshint">اسمع الكلمة واختار الصورة الصح</div>
+      <button class="lsar" id="ls-ar">🎧 بالعربي كمان</button>
+    </div>
+    <div class="opts" id="ls-opts"></div>
+    <div class="lsresult" id="ls-result" hidden>
+      <div class="lsr">
+        <div class="bigstars" id="lsr-stars"></div>
+        <div class="score" id="lsr-score"></div>
+        <button class="primary" id="lsr-again">العب تاني</button>
+        <button class="ghost" id="lsr-home">كل الأقسام</button>
+      </div>
+    </div>
   </section>
 
   <section class="screen" id="s-done">
@@ -1384,7 +1449,7 @@
   }
 
   /* ---------------- navigation ---------------- */
-  var screens = { home:$("s-home"), learn:$("s-learn"), quiz:$("s-quiz"), done:$("s-done"), cert:$("s-cert") };
+  var screens = { home:$("s-home"), learn:$("s-learn"), quiz:$("s-quiz"), listen:$("s-listen"), done:$("s-done"), cert:$("s-cert") };
   function show(name){
     for (var k in screens){ if (screens[k]) screens[k].classList.toggle("on", k === name); }
   }
@@ -1409,15 +1474,20 @@
     renderPoints();
     SECTIONS.forEach(function(sec, i){
       var b = document.createElement("button");
-      b.className = "sec" + (store[sec.id] ? " done" : "");
+      var open = isUnlocked(i), st = sectionStars(i);
+      b.className = "sec" + (store[sec.id] ? " done" : "") + (open ? "" : " locked");
       b.style.setProperty("--tint", sec.tint);
       b.innerHTML =
-        '<span class="star">⭐</span>' +
+        '<span class="lockbadge">🔒</span>' +
+        '<span class="stars">' + starRow(st) + '</span>' +
         '<span class="bubble">' + sec.emoji + '</span>' +
         '<b>' + sec.ar + '</b>' +
         '<small>' + sec.en + '</small>' +
         '<span class="cnt2">' + sec.items.length + (sec.letter ? ' حرف' : ' كلمة') + '</span>';
-      b.addEventListener("click", function(){ sfx("tap"); openSection(i); });
+      b.addEventListener("click", function(){
+        if (!isUnlocked(i)){ sfx("no"); toast("خلّص قسم «" + SECTIONS[i - 1].ar + "» الأول 💪"); return; }
+        sfx("tap"); openSection(i);
+      });
       grid.appendChild(b);
     });
   }
@@ -1585,6 +1655,106 @@
     playWord(SECTIONS[cur.sec].id, quiz.list[quiz.qi].correct);
   });
   $("q-back").addEventListener("click", function(){ sfx("tap"); renderHome(); show("home"); });
+
+  $("g-listen").addEventListener("click", function(){ sfx("tap"); startListen(); });
+  $("ls-back").addEventListener("click", function(){ sfx("tap"); renderHome(); show("home"); });
+  $("ls-play").addEventListener("click", function(){ sfx("tap"); lsWord("en"); });
+  $("ls-ar").addEventListener("click", function(){ sfx("tap"); lsWord("ar"); });
+  $("lsr-again").addEventListener("click", function(){ sfx("tap"); startListen(); });
+  $("lsr-home").addEventListener("click", function(){ sfx("tap"); renderHome(); show("home"); });
+
+  /* ---------------- progress / unlock ---------------- */
+  function sectionStars(i){
+    var st = store[SECTIONS[i].id];
+    return (st && st.stars) || 0;
+  }
+  function isUnlocked(i){
+    if (i <= 0) return true;
+    return sectionStars(i - 1) > 0;
+  }
+  function starRow(n){
+    var out = "";
+    for (var k = 0; k < 3; k++) out += (k < n ? "\u2B50" : "\u2606");
+    return out;
+  }
+
+  /* ---------------- listening game ---------------- */
+  var ls = { list: [], i: 0, score: 0, locked: false, tries: 0 };
+
+  function startListen(){
+    var pool = [];
+    SECTIONS.forEach(function(sec, si){
+      if (!isUnlocked(si)) return;
+      sec.items.forEach(function(it, ii){ pool.push({ si: si, ii: ii }); });
+    });
+    pool = shuffle(pool).slice(0, 10);
+    ls.list = pool.map(function(p){
+      var sec = SECTIONS[p.si];
+      var others = shuffle(sec.items.map(function(_, k){ return k; }).filter(function(k){ return k !== p.ii; })).slice(0, 2);
+      return { si: p.si, ii: p.ii, opts: shuffle([p.ii].concat(others)) };
+    });
+    ls.i = 0; ls.score = 0;
+    $("ls-result").hidden = true;
+    show("listen");
+    renderListen();
+  }
+
+  function lsWord(kind){
+    var q = ls.list[ls.i];
+    if (!q) return;
+    playFiles([srcFor(SECTIONS[q.si].id, q.ii, kind)]);
+  }
+
+  function renderListen(){
+    var q = ls.list[ls.i], sec = SECTIONS[q.si];
+    ls.locked = false; ls.tries = 0;
+    applyTheme(sec);
+    $("ls-count").textContent = "\u2066" + (ls.i + 1) + " / " + ls.list.length + "\u2069";
+    $("ls-bar").style.width = ((ls.i + 1) / ls.list.length * 100) + "%";
+    var box = $("ls-opts");
+    box.innerHTML = "";
+    q.opts.forEach(function(oi){
+      var b = document.createElement("button");
+      b.className = "opt";
+      b.innerHTML = visualHTML(sec.items[oi]);
+      b.addEventListener("click", function(){ lsAnswer(b, oi === q.ii); });
+      box.appendChild(b);
+    });
+    setTimeout(function(){ if (ls.list[ls.i] === q) lsWord("en"); }, 320);
+  }
+
+  function lsAnswer(btn, correct){
+    if (ls.locked) return;
+    if (correct){
+      ls.locked = true;
+      btn.classList.add("good");
+      sfx("ok");
+      if (ls.tries === 0) ls.score++;
+      setTimeout(function(){ lsWord("ar"); }, 260);
+      setTimeout(function(){
+        ls.i++;
+        if (ls.i < ls.list.length) renderListen(); else lsFinish();
+      }, 1250);
+    } else {
+      ls.tries++;
+      btn.classList.remove("bad"); void btn.offsetWidth; btn.classList.add("bad");
+      sfx("no");
+    }
+  }
+
+  function lsFinish(){
+    var st = starsFor(ls.score, ls.list.length);
+    var prev = store.listen || { best: 0, stars: 0 };
+    store.listen = { best: Math.max(prev.best || 0, ls.score), stars: Math.max(prev.stars || 0, st) };
+    saveStore();
+    $("lsr-stars").textContent = starRow(st);
+    $("lsr-score").textContent = "جبت " + arNum(ls.score) + " من " + arNum(ls.list.length) + " صح";
+    $("ls-result").hidden = false;
+    sfx("win");
+    confetti();
+    setTimeout(function(){ playFiles(["audio/praise-ar.mp3"]); }, 420);
+    renderPoints();
+  }
 
   /* ---------------- result card ---------------- */
   var lastResult = null;

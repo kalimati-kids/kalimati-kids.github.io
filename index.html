@@ -569,7 +569,7 @@
     <div class="bar"><i id="ls-bar"></i></div>
     <div class="lshero">
       <button class="lsplay" id="ls-play" aria-label="اسمع الكلمة">🔊</button>
-      <div class="lshint">اسمع الكلمة واختار الصورة الصح</div>
+      <div class="lshint" id="lshint">اسمع الكلمة واختار الصورة الصح</div>
       <button class="lsar" id="ls-ar"><span>🎧</span> بالعربي كمان</button>
     </div>
     <div class="opts" id="ls-opts"></div>
@@ -1721,6 +1721,13 @@
     renderListen();
   }
 
+  function lsHintFor(item){
+    if (item.ch)  return { hint: "اسمع الحرف واختار الحرف الصح", aria: "اسمع الحرف" };
+    if (item.n)   return { hint: "اسمع الرقم واختار الرقم الصح", aria: "اسمع الرقم" };
+    if (item.col) return { hint: "اسمع اللون واختار اللون الصح", aria: "اسمع اللون" };
+    return { hint: "اسمع الكلمة واختار الصورة الصح", aria: "اسمع الكلمة" };
+  }
+
   function lsWord(kind){
     var q = ls.list[ls.i];
     if (!q) return;
@@ -1733,6 +1740,9 @@
     applyTheme(sec);
     $("ls-count").textContent = "\u2066" + (ls.i + 1) + " / " + ls.list.length + "\u2069";
     $("ls-bar").style.width = ((ls.i + 1) / ls.list.length * 100) + "%";
+    var hint = lsHintFor(sec.items[q.ii]);
+    $("lshint").textContent = hint.hint;
+    $("ls-play").setAttribute("aria-label", hint.aria);
     var box = $("ls-opts");
     box.innerHTML = "";
     q.opts.forEach(function(oi){

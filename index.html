@@ -365,6 +365,15 @@
     background:linear-gradient(135deg,#FFF4D9,#FFE7B9);border:1px solid #F1DCA9;color:#6E4E12;
     font-weight:900;font-size:clamp(10.5px,1.5vh,13px);box-shadow:0 5px 14px rgba(226,170,70,.16)}
 
+  /* ---------- phones: 5 cards, 3 per row, compact but readable ---------- */
+  @media (max-width: 560px){
+    .grid .sec{gap:6px;padding:7px 4px 20px;border-radius:18px}
+    .sec .bubble{width:clamp(30px,4.6vh,38px);height:clamp(30px,4.6vh,38px);font-size:clamp(15px,2.6vh,19px)}
+    .sec b{font-size:clamp(12.5px,1.9vh,15px);letter-spacing:-.2px}
+    .sec small{font-size:7.5px;letter-spacing:.5px;margin-top:-3px}
+    .sec .cnt2{font-size:8px;padding:1px 7px;bottom:4px}
+  }
+
   /* ---------- short screens: keep all four cards fully visible ---------- */
   @media (max-height: 700px){
     html[data-t] .mark{width:44px;height:44px;margin-bottom:3px}
@@ -1363,7 +1372,7 @@
         '<span class="bubble">' + sec.emoji + '</span>' +
         '<b>' + sec.ar + '</b>' +
         '<small>' + sec.en + '</small>' +
-        '<span class="cnt2">' + sec.items.length + ' كلمة</span>';
+        '<span class="cnt2">' + sec.items.length + (sec.letter ? ' حرف' : ' كلمة') + '</span>';
       b.addEventListener("click", function(){ sfx("tap"); openSection(i); });
       grid.appendChild(b);
     });

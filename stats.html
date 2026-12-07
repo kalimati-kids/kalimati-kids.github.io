@@ -35,7 +35,7 @@ h1{font-family:"Lalezar",sans-serif;font-weight:400;color:var(--maroon);font-siz
 </div>
 <script>
 function load(key, el){
-  fetch("https://abacus.jasoncameron.dev/get/kalimati-ahmed/" + key, {cache:"no-store"})
+  fetch("https://abacus.jasoncameron.dev/get/kalimati-live/" + key, {cache:"no-store"})
     .then(function(r){ return r.json(); })
     .then(function(j){ el.textContent = (j && typeof j.value === "number") ? j.value : "—"; })
     .catch(function(){ el.textContent = "—"; });

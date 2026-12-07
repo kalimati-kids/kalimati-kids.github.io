@@ -1330,8 +1330,8 @@
 
   var music = {
     on: true, el: bgm, started: false, duckedNow: false,
-    base: 0.26,          /* background level under everything else */
-    low: 0.09,           /* while a voice clip is speaking */
+    base: 0.5,           /* background level under everything else */
+    low: 0.17,           /* while a voice clip is speaking */
     start: function(){
       if (!this.on) return;
       this.started = true;

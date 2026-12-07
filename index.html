@@ -1465,6 +1465,9 @@
     return null;
   }
   function playWord(secId, idx){
+    var sec = secById(secId);
+    // letters: the Arabic clip is the reference pronunciation, there is no English letter clip
+    if (sec && sec.letter){ playFiles([srcFor(secId, idx, "ar")]); return; }
     // english clip then arabic clip, so each language can be replaced on its own
     playFiles([srcFor(secId, idx, "en"), srcFor(secId, idx, "ar")]);
   }
@@ -1610,7 +1613,7 @@
     var sec = SECTIONS[cur.sec];
     var urls = [];
     sec.items.forEach(function(_, i){
-      if (sec.letter){ urls.push(srcFor(sec.id, i, "en")); urls.push(srcFor(sec.id, i, "ar")); urls.push(srcFor(sec.id, i, "s")); }
+      if (sec.letter){ urls.push(srcFor(sec.id, i, "ar")); }
       else { urls.push(srcFor(sec.id, i, "en")); urls.push(srcFor(sec.id, i, "ar")); }
     });
     playFiles(urls);
@@ -1766,7 +1769,10 @@
   function lsWord(kind){
     var q = ls.list[ls.i];
     if (!q) return;
-    playFiles([srcFor(SECTIONS[q.si].id, q.ii, kind)]);
+    var sec = SECTIONS[q.si];
+    // in the letters section every speaker plays the Arabic reference clip
+    if (sec.letter) kind = "ar";
+    playFiles([srcFor(sec.id, q.ii, kind)]);
   }
 
   function renderListen(){

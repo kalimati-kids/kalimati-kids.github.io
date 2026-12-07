@@ -1,10 +1,10 @@
 /* كلماتي — offline cache. Bump CACHE on every deploy. */
-const CACHE = "kalimati-v93";
+const CACHE = "kalimati-v94";
 const CORE = [
   "./", "index.html", "play.html", "manifest.json", "icon-180.png", "icon-192.png", "icon-512.png",
   "audio-manifest.json",
   "fonts/cairo-ar.woff2", "fonts/lalezar-ar.woff2", "fonts/lalezar-lat.woff2",
-  "audio/silent.mp3", "audio/welcome-ar.mp3", "audio/praise-ar.mp3",
+  "audio/silent.mp3", "audio/music-loop.mp3", "audio/welcome-ar.mp3", "audio/praise-ar.mp3",
   "audio/praise1-ar.mp3", "audio/praise2-ar.mp3", "audio/praise3-ar.mp3"
 ];
 

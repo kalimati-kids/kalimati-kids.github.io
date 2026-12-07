@@ -47,8 +47,8 @@
   /* mute + toast */
   #mute{
     position:absolute;z-index:20;top:calc(10px + env(safe-area-inset-top));left:12px;
-    width:40px;height:40px;border-radius:14px;border:0;background:rgba(255,255,255,.86);
-    box-shadow:0 4px 14px rgba(24,26,42,.08);font-size:17px;line-height:1;cursor:pointer;
+    width:44px;height:44px;border-radius:15px;border:0;background:rgba(255,255,255,.92);
+    box-shadow:0 4px 14px rgba(24,26,42,.10), inset 0 0 0 1px rgba(32,35,46,.05);font-size:19px;line-height:1;cursor:pointer;
     display:grid;place-items:center;color:#5B6172;font-family:inherit;
   }
   #mute:active{transform:scale(.93)}
@@ -1301,115 +1301,83 @@
     else { tone(196, 0, 0.16, 0.04, "sawtooth"); tone(165, 0.09, 0.16, 0.035, "sawtooth"); }
   }
 
-  var busMaster = null, busAnalyser = null;
-  function musicBus(ctx){
-    if (busMaster) return busMaster;
-    busMaster = ctx.createGain();
-    busMaster.gain.value = 0.9;                     // master music level
-    var comp = ctx.createDynamicsCompressor();      // safety limiter, no distortion
-    comp.threshold.value = -4; comp.knee.value = 6; comp.ratio.value = 20;
-    comp.attack.value = 0.003; comp.release.value = 0.12;
-    busAnalyser = ctx.createAnalyser();
-    busAnalyser.fftSize = 2048;
-    busMaster.connect(comp); comp.connect(busAnalyser); busAnalyser.connect(ctx.destination);
-    return busMaster;
-  }
-  function musicLevel(){
-    if (!busAnalyser) return null;
-    var d = new Float32Array(busAnalyser.fftSize);
-    busAnalyser.getFloatTimeDomainData(d);
-    var pk = 0, sum = 0;
-    for (var i = 0; i < d.length; i++){ var v = Math.abs(d[i]); if (v > pk) pk = v; sum += d[i]*d[i]; }
-    return { peak_db: +(20*Math.log10(pk||1e-8)).toFixed(1), rms_db: +(10*Math.log10((sum/d.length)||1e-12)).toFixed(1) };
-  }
+  /* ---------------- music: licensed CC0 bed, loops under the voices ----------------
+     track: "Tropicorp Advertisement" by code_box (freesound.org/s/561190), CC0 1.0.
+     It cannot autoplay, so it starts on the first touch, loops for the whole session,
+     sits low under the voices, and drops further while a word or sentence speaks. */
+  var MUSIC_KEY = "kalimati.music";
+  var bgm = new Audio();
+  bgm.src = "audio/music-loop.mp3";
+  bgm.loop = true;
+  bgm.preload = "auto";
+  bgm.volume = 0;
 
-  /* ducking: drop the music bus while a voice clip is speaking */
-  var duckTimer = null;
-  function duck(on){
-    var ctx = ac(); if (!ctx) return;
-    var bus = musicBus(ctx);
-    var t = ctx.currentTime;
-    try {
-      bus.gain.cancelScheduledValues(t);
-      bus.gain.setValueAtTime(bus.gain.value, t);
-      bus.gain.linearRampToValueAtTime(on ? 0.22 : 0.9, t + 0.3);
-    } catch(e){}
+  function savedMusicOn(){
+    try { var v = localStorage.getItem(MUSIC_KEY); return v === null ? true : v === "1"; }
+    catch(e){ return true; }
   }
+  var volTimer = null;
+  function fadeTo(to, ms){
+    clearInterval(volTimer);
+    var from = bgm.volume, steps = Math.max(1, Math.round(ms / 40)), i = 0;
+    volTimer = setInterval(function(){
+      i++;
+      try { bgm.volume = Math.max(0, Math.min(1, from + (to - from) * (i / steps))); } catch(e){}
+      if (i >= steps) clearInterval(volTimer);
+    }, 40);
+  }
+  function musicLevel(){ return { playing: !bgm.paused, volume: +bgm.volume.toFixed(2) }; }
 
   var music = {
-    on: true, timer: null, step: 0,
-    chords: [
-      [261.63, 329.63, 392.00],
-      [220.00, 261.63, 329.63],
-      [174.61, 220.00, 261.63],
-      [196.00, 246.94, 293.66]
-    ],
+    on: true, el: bgm, started: false, duckedNow: false,
+    base: 0.26,          /* background level under everything else */
+    low: 0.09,           /* while a voice clip is speaking */
     start: function(){
       if (!this.on) return;
-      var c0 = ac();
-      if (c0 && c0.state === "suspended") { try { c0.resume(); } catch(e){} }
-      if (this.timer) return;
-      var self = this;
-      var play = function(){
-        var ctx = ac(); if (!ctx || !self.on) return;
-        if (ctx.state === "suspended") { try { ctx.resume(); } catch(e){} }
-        var bus = musicBus(ctx);
-        var ch = self.chords[self.step % self.chords.length];
-        self.step++;
-        // main chord: triangle carries harmonics so it survives a phone speaker
-        for (var i = 0; i < ch.length; i++){
-          var o = ctx.createOscillator(), g = ctx.createGain();
-          o.type = "triangle"; o.frequency.value = ch[i];
-          o.connect(g); g.connect(bus);
-          var t = ctx.currentTime + i * 0.12;
-          g.gain.setValueAtTime(0.0001, t);
-          g.gain.exponentialRampToValueAtTime(0.5, t + 1.1);
-          g.gain.exponentialRampToValueAtTime(0.0001, t + 3.0);
-          o.start(t); o.stop(t + 3.1);
-        }
-        // bright layer: square two octaves up, quiet but cuts through tiny speakers
-        var hi = ctx.createOscillator(), hg = ctx.createGain();
-        hi.type = "square"; hi.frequency.value = ch[2] * 2;
-        hi.connect(hg); hg.connect(bus);
-        var ht = ctx.currentTime + 0.15;
-        hg.gain.setValueAtTime(0.0001, ht);
-        hg.gain.exponentialRampToValueAtTime(0.13, ht + 0.5);
-        hg.gain.exponentialRampToValueAtTime(0.0001, ht + 2.4);
-        hi.start(ht); hi.stop(ht + 2.5);
-        // low root an octave down, keeps it warm
-        var lo = ctx.createOscillator(), lg = ctx.createGain();
-        lo.type = "sine"; lo.frequency.value = ch[0] / 2;
-        lo.connect(lg); lg.connect(bus);
-        lg.gain.setValueAtTime(0.0001, ctx.currentTime);
-        lg.gain.exponentialRampToValueAtTime(0.22, ctx.currentTime + 1.2);
-        lg.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 3.0);
-        lo.start(ctx.currentTime); lo.stop(ctx.currentTime + 3.1);
-        // soft bell on top
-        var b = ctx.createOscillator(), bg = ctx.createGain();
-        b.type = "triangle"; b.frequency.value = ch[2] * 2;
-        b.connect(bg); bg.connect(bus);
-        var bt = ctx.currentTime + 0.9;
-        bg.gain.setValueAtTime(0.0001, bt);
-        bg.gain.exponentialRampToValueAtTime(0.13, bt + 0.05);
-        bg.gain.exponentialRampToValueAtTime(0.0001, bt + 1.6);
-        b.start(bt); b.stop(bt + 1.7);
-      };
-      play();
-      this.timer = setInterval(play, 3400);
+      this.started = true;
+      fadeTo(this.duckedNow ? this.low : this.base, this.duckedNow ? 200 : 800);
+      if (!bgm.paused) return;
+      var p = null;
+      try { p = bgm.play(); } catch(e){ p = null; }
+      if (p && p.catch) p.catch(function(){});
     },
-    stop: function(){
-      if (this.timer){ clearInterval(this.timer); this.timer = null; }
-    },
-    toggle: function(){
-      this.on = !this.on;
+    stop: function(){ try { bgm.pause(); } catch(e){} },
+    setBtn: function(){
       var btn = $("mute");
       btn.textContent = this.on ? "🎵" : "🔇";
       btn.setAttribute("aria-label", this.on ? "كتم الموسيقى" : "تشغيل الموسيقى");
       btn.setAttribute("aria-pressed", this.on ? "false" : "true");
-      if (this.on) this.start(); else this.stop();
+    },
+    mute: function(){
+      this.on = false;
+      fadeTo(0, 200);
+      setTimeout(function(){ try { bgm.pause(); } catch(e){} }, 260);
+    },
+    unmute: function(){ this.on = true; this.start(); },
+    toggle: function(){
+      if (this.on) this.mute(); else this.unmute();
+      try { localStorage.setItem(MUSIC_KEY, this.on ? "1" : "0"); } catch(e){}
+      this.setBtn();
+      toast(this.on ? "الموسيقى رجعت 🎵" : "الموسيقى اتقفلت 🔇");
     }
   };
+  music.on = savedMusicOn();
+  music.setBtn();
   $("mute").addEventListener("click", function(){ music.toggle(); if (music.on) sfx("tap"); });
+
+  /* ducking: the bed drops while a voice clip speaks, then comes back up */
+  var duckTimer = null;
+  function duck(on){
+    music.duckedNow = !!on;
+    if (!music.on) return;
+    fadeTo(on ? music.low : music.base, on ? 220 : 500);
+  }
+
+  /* browsers block audio until a real touch: start the bed on the very first one */
+  ["pointerdown","touchstart","keydown"].forEach(function(ev){
+    document.addEventListener(ev, function(){ music.start(); }, { once: true, passive: true });
+  });
+
 
   /* ---------------- audio (recorded clips, our own files) ---------------- */
   var player = new Audio();

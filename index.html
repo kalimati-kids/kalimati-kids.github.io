@@ -90,13 +90,14 @@
   .hero h1{margin:0;font-size:clamp(25px,4.7vh,42px);font-weight:900;letter-spacing:-.8px;
     text-shadow:0 1px 0 #fff, 0 10px 22px rgba(24,26,42,.10)}
   .hero p{margin:clamp(3px,.9vh,8px) 0 0;color:#8A909F;font-size:clamp(11px,1.7vh,15px);font-weight:600;letter-spacing:.2px}
-  .grid{flex:1;min-height:0;display:grid;grid-template-columns:repeat(6,1fr);grid-template-rows:1fr 1fr;
+  .grid{flex:1 0 auto;min-height:0;display:grid;grid-template-columns:repeat(6,1fr);
+    grid-template-rows:repeat(2,minmax(min-content,1fr));
     gap:clamp(8px,1.6vh,16px);padding-top:clamp(2px,.8vh,6px)}
   .grid .sec{grid-column:span 2}
   .grid .sec:nth-child(n+4){grid-column:span 3}
   .sec{
     position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;
-    border:1px solid rgba(255,255,255,.9);padding:clamp(6px,1.2vh,14px) 8px clamp(24px,3.6vh,30px);
+    border:1px solid rgba(255,255,255,.9);padding:clamp(6px,1.2vh,14px) 8px clamp(8px,1.4vh,12px);
     border-radius:clamp(22px,3.8vh,30px);min-height:0;overflow:hidden;
     background:linear-gradient(168deg,#FFFFFF 8%, var(--tint) 150%);
     box-shadow:0 14px 34px rgba(24,26,42,.09), 0 3px 8px rgba(24,26,42,.05), inset 0 1px 0 #fff;
@@ -114,7 +115,7 @@
   .sec b{font-size:clamp(14px,2.2vh,26px);font-weight:900;letter-spacing:-.4px;color:#1E2230}
   .sec small{font-size:clamp(8.5px,1.25vh,12px);color:#9AA0AE;font-weight:700;letter-spacing:1.1px;
     margin-top:-4px;text-transform:uppercase}
-  .sec .cnt2{position:absolute;bottom:clamp(6px,1.2vh,10px);font-size:clamp(9px,1.3vh,11px);font-weight:800;color:#6E7488;
+  .sec .cnt2{order:5;position:static;margin:2px auto 0;font-size:clamp(9px,1.3vh,11px);font-weight:800;color:#6E7488;
     background:rgba(255,255,255,.92);border:1px solid rgba(32,35,46,.06);border-radius:99px;
     padding:2px 9px;box-shadow:0 2px 6px rgba(24,26,42,.05)}
   .sec .star{position:absolute;top:8px;right:10px;font-size:15px;opacity:0;transform:scale(.6);transition:.25s}
@@ -370,11 +371,12 @@
 
   /* ---------- phones: 5 cards, 3 per row, compact but readable ---------- */
   @media (max-width: 560px){
-    .grid .sec{gap:6px;padding:7px 4px 20px;border-radius:18px}
+    .grid .sec{gap:5px;padding:6px 4px 9px;border-radius:18px}
+    .sec .stars{font-size:11px;letter-spacing:1.5px;margin:-3px 0 -1px}
     .sec .bubble{width:clamp(30px,4.6vh,38px);height:clamp(30px,4.6vh,38px);font-size:clamp(15px,2.6vh,19px)}
     .sec b{font-size:clamp(12.5px,1.9vh,15px);letter-spacing:-.2px}
     .sec small{font-size:7.5px;letter-spacing:.5px;margin-top:-3px}
-    .sec .cnt2{font-size:8px;padding:1px 7px;bottom:4px}
+    .sec .cnt2{font-size:8px;padding:1px 7px;margin-top:1px}
     .hlinks{margin-top:0;font-size:9px;gap:5px}
   }
   #l-count,#q-count{direction:ltr;unicode-bidi:isolate}
@@ -390,11 +392,12 @@
     .wban{margin-top:3px;padding:4px 9px}
     .pts{margin-top:3px;padding:2px 12px}
     .grid{gap:8px}
-    .sec{padding:4px 6px 27px}
+    .sec{padding:5px 6px 9px;gap:4px}
+    .sec .stars{font-size:11px;margin:-3px 0 -1px}
     .sec .bubble{width:40px;height:40px;font-size:20px}
     .sec b{font-size:13.5px}
     .sec small{font-size:8.5px}
-    .sec .cnt2{font-size:9px;bottom:5px;padding:2px 8px}
+    .sec .cnt2{font-size:9px;padding:2px 8px}
   }
 .aboutwrap{background:#FDFBF7;padding:14px 14px 28px;position:relative;z-index:2}
   .aboutwrap .about{margin:0 auto;max-width:720px}
@@ -428,8 +431,12 @@
 .sec.locked .bubble{opacity:.5}
 .sec .lockbadge{position:absolute;top:8px;left:10px;font-size:15px;display:none}
 .sec.locked .lockbadge{display:block}
-.sec .stars{position:absolute;top:8px;right:10px;font-size:12px;letter-spacing:1px;opacity:0;transition:.25s}
-.sec.done .stars{opacity:1}
+.sec .stars{order:2;position:static;display:none;align-self:center;margin:-4px 0 -2px;
+  font-size:clamp(10px,1.5vh,13px);letter-spacing:2px;line-height:1;opacity:.95}
+.sec.done .stars{display:block}
+.sec .bubble{order:1}
+.sec b{order:3}
+.sec small{order:4}
 .lshero{display:flex;flex-direction:column;align-items:center;gap:clamp(18px,3vh,26px);margin:8px 0 14px}
 .lsplay{width:clamp(96px,19vh,128px);height:clamp(96px,19vh,128px);border-radius:50%;border:0;cursor:pointer;
   background:radial-gradient(circle at 34% 28%,#FFE9BE,#F5B24C 58%,#E08E2B);color:#fff;

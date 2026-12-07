@@ -1,5 +1,5 @@
 /* كلماتي — offline cache. Bump CACHE on every deploy. */
-const CACHE = "kalimati-v64";
+const CACHE = "kalimati-v65";
 const CORE = [
   "./", "index.html", "manifest.json", "icon-192.png", "icon-512.png",
   "fonts/cairo-ar.woff2", "fonts/lalezar-ar.woff2", "fonts/lalezar-lat.woff2",

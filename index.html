@@ -36,7 +36,7 @@
     background:radial-gradient(closest-side, rgba(255,210,140,.30), rgba(255,210,140,0) 72%)}
   #app{position:relative;height:100dvh;min-height:100%;overflow:hidden;z-index:1}
   .screen{
-    position:absolute;inset:0;display:flex;flex-direction:column;overflow-y:auto;
+    position:absolute;inset:var(--barpad,0px) 0 0 0;display:flex;flex-direction:column;overflow-y:auto;
     -webkit-overflow-scrolling:touch;
     padding:calc(10px + env(safe-area-inset-top)) 14px calc(10px + env(safe-area-inset-bottom));
     opacity:0;pointer-events:none;transform:translateY(12px) scale(.99);
@@ -161,7 +161,7 @@
     border:1px solid rgba(0,0,0,.06);
   }
   .num{font-size:clamp(74px,18vh,140px);font-weight:900;line-height:1;letter-spacing:-3px;color:#262A36}
-  .letter{font-family:"Lalezar","Cairo",sans-serif;font-size:clamp(84px,20vh,150px);line-height:1;color:#6C4FB8;filter:drop-shadow(0 10px 18px rgba(0,0,0,.10))}
+  .letter{display:block;font-family:"Lalezar","Cairo",sans-serif;font-size:clamp(76px,17.5vh,134px);line-height:1.14;padding:0 0 4px;color:#6C4FB8;filter:drop-shadow(0 10px 18px rgba(0,0,0,.10))}
   .opt .lt{font-family:"Lalezar","Cairo",sans-serif;font-size:clamp(46px,10.5vh,78px);line-height:1;color:#262A36}
   .en{margin-top:clamp(6px,1.4vh,14px);font-size:clamp(28px,5.2vh,44px);font-weight:900;letter-spacing:-.5px;color:#1F2330;direction:ltr}
   .ar{margin-top:2px;font-size:clamp(18px,2.9vh,25px);color:#565C6E;font-weight:700}
@@ -2372,8 +2372,14 @@
     var standalone = (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) || window.navigator.standalone === true;
     if(standalone || localStorage.getItem("kalimati.installbar.off") === "1") return;
     var deferred = null;
-    function show(){ bar.hidden = false; var m=$("mute"); if(m){ m.style.top = (bar.offsetHeight + 10) + "px"; } }
-    function hide(){ bar.hidden = true; var m=$("mute"); if(m){ m.style.top = ""; } }
+    function syncPad(){
+      document.documentElement.style.setProperty("--barpad", (bar.hidden ? 0 : bar.offsetHeight) + "px");
+      var m=$("mute"); if(m){ m.style.top = (bar.hidden ? "" : (bar.offsetHeight + 10) + "px"); }
+    }
+    function show(){ bar.hidden = false; syncPad(); var m=$("mute"); if(m){ m.style.top = (bar.offsetHeight + 10) + "px"; } }
+    function hide(){ bar.hidden = true; syncPad(); var m=$("mute"); if(m){ m.style.top = ""; } }
+    window.addEventListener("resize", syncPad);
+    window.addEventListener("orientationchange", function(){ setTimeout(syncPad, 250); });
     window.addEventListener("beforeinstallprompt", function(e){ e.preventDefault(); deferred = e; show(); });
     window.addEventListener("appinstalled", function(){ localStorage.setItem("kalimati.installbar.off","1"); hide(); });
     btn.addEventListener("click", function(){
@@ -2383,7 +2389,7 @@
       else { toast("من قائمة المتصفح ⋮ اختار «تثبيت التطبيق»"); }
     });
     x.addEventListener("click", function(){ localStorage.setItem("kalimati.installbar.off","1"); hide(); });
-    if(!standalone){ setTimeout(show, 400); }
+    if(!standalone){ setTimeout(show, 400); setTimeout(syncPad, 900); setTimeout(syncPad, 1800); window.addEventListener("load", function(){ setTimeout(syncPad, 200); }); }
   })();
 })();
 </script>

@@ -731,7 +731,14 @@
       .then(function(j){
         var v = (j && typeof j.opened === "number") ? j.opened : 0;
         if (v < 1) { num.hidden = true; txt.textContent = "كن أول طفل يدخل كلماتي"; }
-        else { num.hidden = false; num.textContent = fmt(v); txt.textContent = "طفل دخلوا كلماتي"; }
+        else {
+          num.textContent = fmt(v);
+          num.hidden = (v === 2);
+          txt.textContent = v === 1 ? "طفل دخل كلماتي"
+            : v === 2 ? "طفلين دخلوا كلماتي"
+            : (v >= 3 && v <= 10) ? "أطفال دخلوا كلماتي"
+            : "طفل دخلوا كلماتي";
+        }
         el.hidden = false;
       })
       .catch(function(){});

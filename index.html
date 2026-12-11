@@ -2054,13 +2054,13 @@
     roundRect(x, 140, 730, W - 280, 190, 44); x.fill();
     x.fillStyle = "#20232E";
     x.font = "900 78px -apple-system, 'SF Arabic', 'Segoe UI', Tahoma, sans-serif";
-    x.fillText(score + " / " + total, W / 2, 812);
+    x.fillText(arNum(score) + " من " + arNum(total), W / 2, 812);
     x.fillStyle = "#7A8091";
     x.font = "600 36px -apple-system, 'SF Arabic', 'Segoe UI', Tahoma, sans-serif";
-    x.fillText("كلمة عرفها في قسم " + sec.ar, W / 2, 876);
+    x.fillText("إجابات صح في قسم " + sec.ar, W / 2, 876);
     x.fillStyle = "#6E4E12";
     x.font = "800 34px -apple-system, 'SF Arabic', 'Segoe UI', Tahoma, sans-serif";
-    x.fillText("⭐ مجموع نجومك: " + arNum(totalStars()) + " نجمة", W / 2, 962);
+    x.fillText("⭐ نجومك في كلماتي: " + arNum(totalStars()), W / 2, 962);
 
     // link pill
     x.fillStyle = "#20232E";

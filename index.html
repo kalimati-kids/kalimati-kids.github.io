@@ -467,6 +467,24 @@
 .lsr .bigstars{font-size:32px;letter-spacing:4px;line-height:1.2}
 .lsr .score{font-size:19px;font-weight:900;color:#20232E;margin:8px 0 14px}
 .lsr .primary,.lsr .ghost{width:100%;margin-top:8px}
+
+  /* ---------- completion aids (v99) ---------- */
+  .certstrip{display:flex;align-items:center;gap:10px;margin:2px 2px 10px;padding:10px 12px;
+    background:linear-gradient(135deg,#FFF7E6,#FFF1D6);border:1px solid #F3DFB4;border-radius:16px;
+    box-shadow:0 6px 16px rgba(180,140,60,.10);text-align:right}
+  .certstrip .csi{font-size:22px;flex:0 0 auto;filter:drop-shadow(0 2px 3px rgba(180,140,60,.25))}
+  .certstrip .cst{flex:1;min-width:0}
+  .certstrip .cst b{display:block;font-size:13px;color:#8A5B12;line-height:1.35}
+  .certstrip .cst small{display:block;font-size:11px;color:#A98A54;margin-top:2px;line-height:1.4}
+  .certstrip .csbtn{flex:0 0 auto;border:0;border-radius:12px;padding:9px 12px;font-family:inherit;font-weight:900;
+    font-size:12px;background:linear-gradient(135deg,#F2A66B,#E8895E);color:#fff;cursor:pointer;
+    box-shadow:0 4px 12px rgba(232,137,94,.35)}
+  .certstrip .csbtn[hidden]{display:none}
+  .starpop{position:fixed;left:50%;top:46%;transform:translate(-50%,-50%);font-size:44px;pointer-events:none;
+    z-index:80;animation:starpop 1.05s ease-out forwards}
+  @keyframes starpop{0%{opacity:0;transform:translate(-50%,-50%) scale(.5)}
+    25%{opacity:1;transform:translate(-50%,-58%) scale(1.15)}
+    100%{opacity:0;transform:translate(-50%,-120%) scale(.9)}}
 </style>
 </head>
 <body>
@@ -517,6 +535,11 @@
       </div>
       <div class="gamebar"><button class="gamebtn" id="g-listen"><span class="ico">🎧</span> العب: اسمع واختار</button></div>
       <div class="pts" id="pts">⭐ نقاطي ٠</div>
+    </div>
+    <div class="certstrip" id="certstrip">
+      <span class="csi">🏅</span>
+      <div class="cst"><b id="cs-title">خلّص قسم واحد واطلع شهادتك</b><small id="cs-sub">شهادة إنجاز باسم طفلك في آخر كل قسم</small></div>
+      <button class="csbtn" id="cs-go" hidden>كمّل من هنا</button>
     </div>
     <div class="grid" id="grid"></div>
     <div class="foot" id="foot"></div>
@@ -1293,12 +1316,12 @@
   function saveStore(){ try { localStorage.setItem("kalimati.v1", JSON.stringify(store)); } catch(e){} }
 
   var toastTimer = null;
-  function toast(msg){
+  function toast(msg, ms){
     var t = $("toast");
     t.textContent = msg;
     t.classList.add("on");
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(function(){ t.classList.remove("on"); }, 3200);
+    toastTimer = setTimeout(function(){ t.classList.remove("on"); }, ms || 3200);
   }
 
   /* ---------------- music (our own generated loop) ---------------- */
@@ -1530,6 +1553,45 @@
     if (el) el.textContent = "⭐ نقاطي " + totalStars();
   }
 
+  function miniReward(step, total){
+    var left = total - step;
+    var msg = left <= 1 ? "آخر خطوة! \u2728" : (left <= 3 ? "قربت خلاص \u2728" : (step % 4 === 0 ? "برافو! \u2B50" : "كمّل كده \uD83D\uDCAA"));
+    try {
+      var el = document.createElement("div");
+      el.className = "starpop";
+      el.textContent = "\u2B50";
+      document.body.appendChild(el);
+      setTimeout(function(){ el.remove(); }, 1100);
+    } catch(e){}
+    if (step % 4 === 0) toast(msg, 1500);
+  }
+
+  function renderCertStrip(){
+    var t = $("cs-title"), sub = $("cs-sub"), b = $("cs-go");
+    if (!t || !sub || !b) return;
+    var doneCount = 0;
+    SECTIONS.forEach(function(sec){ if (store[sec.id] && store[sec.id].stars > 0) doneCount++; });
+    var r = store.resume;
+    var canResume = !!(r && SECTIONS[r.sec] && isUnlocked(r.sec) && r.idx > 0 && r.idx < SECTIONS[r.sec].items.length);
+    if (canResume){
+      var rs = SECTIONS[r.sec];
+      t.textContent = "كمّل «" + rs.ar + "» من مكانك";
+      sub.textContent = "وقفت عند " + arNum(r.idx + 1) + " من " + arNum(rs.items.length) + " — فاضل شوية وتوصل للاختبار";
+      b.hidden = false;
+      b.onclick = function(){ sfx("tap"); openSection(r.sec, r.idx); };
+    } else {
+      b.hidden = true;
+      b.onclick = null;
+      if (doneCount > 0){
+        t.textContent = "خلصت " + arNum(doneCount) + " من " + arNum(SECTIONS.length) + " أقسام \uD83C\uDFC5";
+        sub.textContent = "الشهادة مستنياك في آخر كل قسم — كمّل اللي بعده";
+      } else {
+        t.textContent = "خلّص قسم واحد واطلع شهادتك";
+        sub.textContent = "شهادة إنجاز باسم طفلك في آخر كل قسم";
+      }
+    }
+  }
+
   function renderHome(){
     var grid = $("grid");
     grid.innerHTML = "";
@@ -1537,6 +1599,7 @@
     SECTIONS.forEach(function(x){ all += x.items.length; });
     $("foot").textContent = all + " كلمة مع النطق الصحيح";
     renderPoints();
+    renderCertStrip();
     SECTIONS.forEach(function(sec, i){
       var b = document.createElement("button");
       var open = isUnlocked(i), st = sectionStars(i);
@@ -1569,8 +1632,9 @@
     r.setProperty("--accx", sec.accentX || "#B74B1A");
   }
 
-  function openSection(i){
-    cur.sec = i; cur.idx = 0;
+  function openSection(i, startIdx){
+    cur.sec = i;
+    cur.idx = (typeof startIdx === "number" && startIdx > 0 && startIdx < SECTIONS[i].items.length) ? startIdx : 0;
     if (!AN_STARTED) { AN_STARTED = 1; an("start"); }
     an("section", SECTIONS[i].id);
     applyTheme(SECTIONS[i]);
@@ -1607,6 +1671,9 @@
     void card.offsetWidth;
     card.classList.add("pop");
 
+    store.resume = { sec: cur.sec, idx: cur.idx };
+    saveStore();
+
     var last = cur.idx === sec.items.length - 1;
     var next = $("l-next");
     if (last){ next.classList.add("play"); next.innerHTML = "يلا نلعب 🎮"; }
@@ -1615,6 +1682,7 @@
     preloadCard(sec.id, cur.idx);
     if (cur.idx + 1 < sec.items.length) preloadCard(sec.id, cur.idx + 1);
     if (autoSpeak) setTimeout(function(){ playWord(sec.id, cur.idx); }, 240);
+    if (cur.idx > 0 && (cur.idx + 1) % 2 === 0 && !last) miniReward(cur.idx + 1, sec.items.length);
   }
 
   $("l-back").addEventListener("click", function(){ sfx("tap"); renderHome(); show("home"); });
@@ -1654,11 +1722,17 @@
     return a;
   }
 
+  var QUIZ_LEN = 6;
   function startQuiz(){
     var sec = SECTIONS[cur.sec];
     applyTheme(sec);
     var all = sec.items.map(function(_, i){ return i; });
-    var picks = shuffle(all.slice());
+    var picks;
+    if (all.length > 2){
+      picks = [0, 1].concat(shuffle(all.slice(2)).slice(0, Math.max(0, QUIZ_LEN - 2)));
+    } else {
+      picks = shuffle(all.slice());
+    }
     quiz.list = picks.map(function(correct){
       var others = shuffle(all.filter(function(i){ return i !== correct; })).slice(0, 2);
       return { correct: correct, opts: shuffle([correct].concat(others)) };
@@ -1991,6 +2065,7 @@
     var sec = SECTIONS[cur.sec];
     lastResult = { sec: sec, score: quiz.score, total: total, stars: st };
 
+    try { delete store.resume; } catch(e){ store.resume = null; }
     var before = totalStars();
     var prevBest = store[sec.id] ? (store[sec.id].best || 0) : 0;
     var prevStars = store[sec.id] ? (store[sec.id].stars || 0) : 0;

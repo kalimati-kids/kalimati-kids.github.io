@@ -90,6 +90,13 @@
   .hero h1{margin:0;font-size:clamp(25px,4.7vh,42px);font-weight:900;letter-spacing:-.8px;
     text-shadow:0 1px 0 #fff, 0 10px 22px rgba(24,26,42,.10)}
   .hero p{margin:clamp(3px,.9vh,8px) 0 0;color:#8A909F;font-size:clamp(11px,1.7vh,15px);font-weight:600;letter-spacing:.2px}
+  #s-home .hero .forparents{margin:clamp(6px,1.4vh,11px) auto 0;max-width:min(92vw,340px);color:#6E7488;
+    font-size:clamp(11px,1.55vh,13.5px);font-weight:700;line-height:1.55}
+  .wbtn.big{height:clamp(46px,6vh,54px);min-width:clamp(184px,58vw,250px);font-size:clamp(19px,5.6vw,22px)}
+  .hero .wban{margin-top:clamp(8px,1.6vh,14px)}
+  .after{display:flex;flex-direction:column;align-items:center;gap:7px;margin-top:clamp(6px,1.4vh,12px);flex:0 0 auto}
+  .after .pts,.after .follow,.after .askrow,.after .gamebar{margin:0}
+  .morenote{font-size:clamp(10.5px,1.5vh,12.5px);color:#8A909F;font-weight:700;text-align:center;margin:2px 0 4px;line-height:1.5}
   .kids{display:inline-flex;align-items:center;gap:6px;margin:clamp(4px,1vh,9px) auto 0;padding:3px 12px 3px 10px;border-radius:99px;
     background:rgba(255,255,255,.9);box-shadow:0 4px 14px rgba(24,26,42,.07), inset 0 0 0 1px rgba(32,35,46,.05);
     font-size:clamp(10px,1.5vh,13px);font-weight:800;color:#6E7488;line-height:1.5;white-space:nowrap}
@@ -509,18 +516,6 @@
 
   <section class="screen on" id="s-home">
     <div class="hero">
-      <div class="mark" aria-hidden="true"><svg viewBox="0 0 72 72" xmlns="http://www.w3.org/2000/svg">
-        <defs><linearGradient id="kmg" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stop-color="#FFE7AE"/><stop offset=".55" stop-color="#F8C36A"/><stop offset="1" stop-color="#E79A38"/>
-        </linearGradient></defs>
-        <rect x="2.5" y="2.5" width="67" height="67" rx="21" fill="url(#kmg)"/>
-        <rect x="2.5" y="2.5" width="67" height="67" rx="21" fill="none" stroke="rgba(255,255,255,.75)" stroke-width="1.6"/>
-        <path d="M13 33c4.5-12.5 14-20 27.5-21.5" stroke="rgba(255,255,255,.62)" stroke-width="3.4"
-          stroke-linecap="round" fill="none" opacity=".75"/>
-        <path d="M36 27.5c-4.1-3.3-9.2-4.4-14.2-4.4v23.6c5 0 10.1 1.1 14.2 4.4 4.1-3.3 9.2-4.4 14.2-4.4V23.1c-5 0-10.1 1.1-14.2 4.4z" fill="#fff" opacity=".97"/>
-        <path d="M36 27.5v23.6" stroke="#EDA94C" stroke-width="2.1" stroke-linecap="round"/>
-        <path d="M36 11.4l1.9 4.6 4.6 1.9-4.6 1.9-1.9 4.6-1.9-4.6-4.6-1.9 4.6-1.9z" fill="#fff"/>
-      </svg></div>
       <div class="logo"><b>ك</b><i>✦</i></div>
       <h1>كلماتي</h1>
       <div class="orn" aria-hidden="true"><svg viewBox="0 0 120 12" xmlns="http://www.w3.org/2000/svg">
@@ -530,26 +525,26 @@
           <stop offset="0" stop-color="#F6D79A"/><stop offset=".5" stop-color="#DCA23A"/><stop offset="1" stop-color="#F6D79A"/>
         </linearGradient></defs>
       </svg></div>
-      <p>إنجليزي وعربي</p>
-      <div class="kids" id="kids" hidden title="عدد الأجهزة اللي فتحت اللعبة — رقم مجهول من غير أي بيانات شخصية"><span class="ki">🌟</span><b id="kids-n">٠</b><span>طفل دخلوا كلماتي</span></div>
-      <div class="follow">
-        <a class="fbtn" href="https://www.facebook.com/profile.php?id=100091258533642" target="_blank" rel="noopener" aria-label="تابعني على فيسبوك"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#ffffff" d="M24 12.07C24 5.4 18.63 0 12 0S0 5.4 0 12.07C0 18.1 4.39 23.1 10.13 24v-8.44H7.08v-3.49h3.05V9.41c0-3.02 1.79-4.69 4.53-4.69 1.31 0 2.68.24 2.68.24v2.97h-1.51c-1.49 0-1.96.93-1.96 1.89v2.25h3.33l-.53 3.49h-2.8V24C19.61 23.1 24 18.1 24 12.07z"/></svg><span>تابعني على فيسبوك</span></a>
-      </div>
-      <div class="askrow"><a class="askbtn" href="https://docs.google.com/forms/d/e/1FAIpQLScpJgUGPGd4ELHZOFg6C8SKcBnTRiiPJiEwmjNrYCwKl1IbiA/viewform" target="_blank" rel="noopener">💬 رأيك يهمنا</a></div>
-      <div class="wban">
-        <p>أهلًا بيك في كلماتي!</p>
-        <button class="wbtn" id="w-go">يلا نبدأ</button>
-      </div>
-      <div class="gamebar"><button class="gamebtn" id="g-listen"><span class="ico">🎧</span> العب: اسمع واختار</button></div>
-      <div class="pts" id="pts">⭐ نقاطي ٠</div>
+      <p class="forparents">٨٨ كلمة إنجليزي وعربي بالنطق الصح، من غير إعلانات، وشهادة في الآخر</p>
+      <div class="wban"><button class="wbtn big" id="w-go">يلا نبدأ</button></div>
     </div>
-    <div class="certstrip" id="certstrip">
+    
+<div class="certstrip" id="certstrip">
       <span class="csi">🏅</span>
       <div class="cst"><b id="cs-title">خلّص قسم واحد واطلع شهادتك</b><small id="cs-sub">شهادة إنجاز باسم طفلك في آخر كل قسم</small></div>
       <button class="csbtn" id="cs-go" hidden>كمّل من هنا</button>
     </div>
     <div class="grid" id="grid"></div>
     <div class="foot" id="foot"></div>
+    <div class="after">
+      <div class="pts" id="pts">⭐ نقاطي ٠</div>
+      <div class="kids" id="kids" hidden title="عدد الأجهزة اللي فتحت اللعبة — رقم مجهول من غير أي بيانات شخصية"><span class="ki">🌟</span><b id="kids-n">٠</b><span>طفل دخلوا كلماتي</span></div>
+      <div class="gamebar"><button class="gamebtn" id="g-listen"><span class="ico">🎧</span> العب: اسمع واختار</button></div>
+      <div class="follow">
+        <a class="fbtn" href="https://www.facebook.com/profile.php?id=100091258533642" target="_blank" rel="noopener" aria-label="تابعني على فيسبوك"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#ffffff" d="M24 12.07C24 5.4 18.63 0 12 0S0 5.4 0 12.07C0 18.1 4.39 23.1 10.13 24v-8.44H7.08v-3.49h3.05V9.41c0-3.02 1.79-4.69 4.53-4.69 1.31 0 2.68.24 2.68.24v2.97h-1.51c-1.49 0-1.96.93-1.96 1.89v2.25h3.33l-.53 3.49h-2.8V24C19.61 23.1 24 18.1 24 12.07z"/></svg><span>تابعني على فيسبوك</span></a>
+      </div>
+      <div class="askrow"><a class="askbtn" href="https://docs.google.com/forms/d/e/1FAIpQLScpJgUGPGd4ELHZOFg6C8SKcBnTRiiPJiEwmjNrYCwKl1IbiA/viewform" target="_blank" rel="noopener">💬 رأيك يهمنا</a></div>
+    </div>
     <div class="hlinks"><a href="https://kalimati-kids.blogspot.com/">المدونة</a><i>·</i><a href="/articles/">مقالات</a><i>·</i><a href="/articles/privacy.html">الخصوصية</a><i>·</i><a href="https://kalimati-kids.github.io/" target="_blank" rel="noopener">ثبّت اللعبة</a></div>
     
 <div class="privnote">إحصائيات مجهولة الهوية (عدد الزيارات فقط) بتساعدنا نحسّن اللعبة · <a href="stats.html">الأرقام</a></div>
@@ -634,6 +629,7 @@
         <button class="ghost" id="d-fb">📘 فيسبوك</button>
       </div>
       <button class="ghost gold" id="d-cert">🏅 استلم شهادتك</button>
+      <div class="morenote" id="d-more"></div>
       <div class="lockhint" id="d-lock" style="display:none">جاوب <b>٨٠٪ صح</b> عشان تستلم الشهادة<br>جرّب القسم تاني 💪</div>
       <div class="row">
         <button class="ghost" id="d-again">جرّب تاني</button>
@@ -1763,13 +1759,14 @@
   }
 
   var QUIZ_LEN = 6;
+  function quizLen(){ return cur.sec === 0 ? 3 : QUIZ_LEN; }
   function startQuiz(){
     var sec = SECTIONS[cur.sec];
     applyTheme(sec);
     var all = sec.items.map(function(_, i){ return i; });
     var picks;
     if (all.length > 2){
-      picks = [0, 1].concat(shuffle(all.slice(2)).slice(0, Math.max(0, QUIZ_LEN - 2)));
+      picks = [0, 1].concat(shuffle(all.slice(2)).slice(0, Math.max(0, quizLen() - 2)));
     } else {
       picks = shuffle(all.slice());
     }
@@ -2122,10 +2119,15 @@
       document.fonts.ready.then(function(){ drawCard(sec, quiz.score, total, st); });
     }
 
-    var need = Math.ceil(total * 0.8);
+    var need = total <= 3 ? 2 : Math.ceil(total * 0.8);
     var passed = quiz.score >= need;
     $("d-cert").style.display = passed ? "" : "none";
     $("d-lock").style.display = passed ? "none" : "block";
+    $("d-lock").innerHTML = "جاوب " + arNum(need) + " من " + arNum(total) + " صح عشان تستلم الشهادة<br>جرّب القسم تاني \uD83D\uDCAA";
+    var moreLeft = SECTIONS.length - cur.sec - 1;
+    $("d-more").textContent = moreLeft > 0
+      ? ("فيه " + arNum(moreLeft) + (moreLeft === 1 ? " قسم كمان" : " أقسام كمان") + " لو عايز تكمّل \u2014 كل قسم شهادة جديدة")
+      : "خلّصت كل الأقسام \uD83C\uDF89";
 
     var nextBtn = $("d-next");
     if (cur.sec + 1 < SECTIONS.length){
@@ -2707,11 +2709,9 @@
   $("w-go").addEventListener("click", function(){
     ac(); unlockAudio();
     if (music.on) music.start();
-    duck(true);
-    playWelcome();
-    this.textContent = "🔊 الترحيب";
-    this.setAttribute("aria-label", "اسمع الترحيب تاني");
     try { localStorage.setItem("kalimati.welcome.v1", "1"); } catch(e){}
+    sfx("tap");
+    openSection(0);
   });
   document.addEventListener("gesturestart", function(e){ e.preventDefault(); });
   document.addEventListener("dblclick", function(e){ e.preventDefault(); });

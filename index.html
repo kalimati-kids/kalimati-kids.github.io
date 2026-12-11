@@ -2482,26 +2482,30 @@
 
     // ---------- granted to ----------
     x.fillStyle = "#8A7A54"; x.font = "700 54px " + ARF;
-    x.fillText("تُمنح هذه الشهادة إلى", W / 2, 898);
+    x.fillText("تُمنح هذه الشهادة إلى", W / 2, 890);
 
     // ---------- name (auto-fits any length) ----------
     var name = ($("cert-name").value || "").trim() || "اسم الطفل";
     certFit(x, name, 2400, 200, 88, function(s){ return "900 " + s + "px " + ARF; });
+    var nameBase = 1075;
     x.fillStyle = "#241E12";
-    x.fillText(name, W / 2, 1096);
+    x.fillText(name, W / 2, nameBase);
 
-    var nw = Math.min(Math.max(x.measureText(name).width + 240, 900), 2520);
+    var nm = x.measureText(name);
+    var desc = Math.max(nm.actualBoundingBoxDescent || 0, (nm.fontBoundingBoxDescent || 0) * 0.60);
+    var ruleY = nameBase + desc + 26;
+    var nw = Math.min(Math.max(nm.width + 240, 900), 2520);
     var ul = x.createLinearGradient(W / 2 - nw / 2, 0, W / 2 + nw / 2, 0);
     ul.addColorStop(0, "rgba(201,162,39,0)"); ul.addColorStop(.5, GOLD); ul.addColorStop(1, "rgba(201,162,39,0)");
     x.strokeStyle = ul; x.lineWidth = 6;
-    x.beginPath(); x.moveTo(W / 2 - nw / 2, 1148); x.lineTo(W / 2 + nw / 2, 1148); x.stroke();
+    x.beginPath(); x.moveTo(W / 2 - nw / 2, ruleY); x.lineTo(W / 2 + nw / 2, ruleY); x.stroke();
 
     // ---------- body ----------
     var secAr = cert.sec ? cert.sec.ar : "";
     var body = "لإتمام قسم «" + secAr + "» بنتيجة " + arNum(cert.score || 0) + " من " + arNum(cert.total || 0);
     certFit(x, body, 2700, 84, 58, function(s){ return "700 " + s + "px " + ARF; });
     x.fillStyle = INK;
-    x.fillText(body, W / 2, 1266);
+    x.fillText(body, W / 2, 1290);
 
     // ---------- medal ----------
     var my = 1470;

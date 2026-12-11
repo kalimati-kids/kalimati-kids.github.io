@@ -538,7 +538,7 @@
     <div class="foot" id="foot"></div>
     <div class="after">
       <div class="pts" id="pts">⭐ نقاطي ٠</div>
-      <div class="kids" id="kids" hidden title="عدد الأجهزة اللي فتحت اللعبة — رقم مجهول من غير أي بيانات شخصية"><span class="ki">🌟</span><b id="kids-n">٠</b><span>طفل دخلوا كلماتي</span></div>
+      <div class="kids" id="kids" hidden title="عدد الأجهزة اللي فتحت اللعبة — رقم مجهول من غير أي بيانات شخصية"><span class="ki">🌟</span><b id="kids-n">٠</b><span id="kids-t">طفل دخلوا كلماتي</span></div>
       <div class="gamebar"><button class="gamebtn" id="g-listen"><span class="ico">🎧</span> العب: اسمع واختار</button></div>
       <div class="follow">
         <a class="fbtn" href="https://www.facebook.com/profile.php?id=100091258533642" target="_blank" rel="noopener" aria-label="تابعني على فيسبوك"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#ffffff" d="M24 12.07C24 5.4 18.63 0 12 0S0 5.4 0 12.07C0 18.1 4.39 23.1 10.13 24v-8.44H7.08v-3.49h3.05V9.41c0-3.02 1.79-4.69 4.53-4.69 1.31 0 2.68.24 2.68.24v2.97h-1.51c-1.49 0-1.96.93-1.96 1.89v2.25h3.33l-.53 3.49h-2.8V24C19.61 23.1 24 18.1 24 12.07z"/></svg><span>تابعني على فيسبوك</span></a>
@@ -685,6 +685,8 @@
   /* ---------------- anonymous stats: no cookies, no personal data ---------------- */
   var AN_EP = "https://kalimati-stats.elsouhagy91.workers.dev/e";
   var AN_Q = [], AN_T = 0, AN_STARTED = 0, AN_CERT = 0;
+  try { if (/[?&]i=1(&|$)/.test(location.search)) localStorage.setItem("kalimati.internal", "1"); } catch(e){}
+  var AN_INT = (function(){ try { return localStorage.getItem("kalimati.internal") === "1" ? 1 : 0; } catch(e){ return 0; } })();
   var AN_DEV = (function(){
     try {
       var v = localStorage.getItem("kalimati.dev");
@@ -701,7 +703,7 @@
   })();
   function anFlush(){
     if (!AN_Q.length) return;
-    var body = JSON.stringify({ e: AN_Q.splice(0, 12), d: AN_DEV });
+    var body = JSON.stringify({ e: AN_Q.splice(0, 12), d: AN_DEV, x: AN_INT });
     AN_T = 0;
     try {
       if (navigator.sendBeacon) { navigator.sendBeacon(AN_EP, new Blob([body], { type: "text/plain" })); }
@@ -718,8 +720,8 @@
 
   /* public counter: how many devices opened the game — same anonymous counter, no personal data */
   (function(){
-    var el = document.getElementById("kids"), num = document.getElementById("kids-n");
-    if (!el || !num) return;
+    var el = document.getElementById("kids"), num = document.getElementById("kids-n"), txt = document.getElementById("kids-t");
+    if (!el || !num || !txt) return;
     function fmt(v){
       var t = String(v).replace(/\B(?=(\d{3})+(?!\d))/g, "\u066C");
       return t.replace(/[0-9]/g, function(d){ return AR_DIGITS[+d]; });
@@ -728,8 +730,8 @@
       .then(function(r){ return r.json(); })
       .then(function(j){
         var v = (j && typeof j.opened === "number") ? j.opened : 0;
-        if (v < 1) return;
-        num.textContent = fmt(v);
+        if (v < 1) { num.hidden = true; txt.textContent = "كن أول طفل يدخل كلماتي"; }
+        else { num.hidden = false; num.textContent = fmt(v); txt.textContent = "طفل دخلوا كلماتي"; }
         el.hidden = false;
       })
       .catch(function(){});

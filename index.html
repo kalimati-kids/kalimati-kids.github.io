@@ -2270,139 +2270,234 @@
     }catch(e){ return 1; }
   }
 
+  /* ---------- certificate: A4 landscape @300dpi, every element drawn ---------- */
+  function certFit(x, text, maxW, start, min, fontFn){
+    var size = start;
+    while (size > min){ x.font = fontFn(size); if (x.measureText(text).width <= maxW) break; size -= 4; }
+    size = Math.max(size, min);
+    x.font = fontFn(size);
+    return size;
+  }
+
+  function certStarPath(x, cx, cy, r, points, inner){
+    x.beginPath();
+    var n = points * 2;
+    for (var i = 0; i < n; i++){
+      var a = -Math.PI / 2 + i * Math.PI / points;
+      var rr = (i % 2) ? r * inner : r;
+      var px = cx + Math.cos(a) * rr, py = cy + Math.sin(a) * rr;
+      if (i) x.lineTo(px, py); else x.moveTo(px, py);
+    }
+    x.closePath();
+  }
+
+  function certCorner(x, cx, cy, sx, sy, gold, soft){
+    x.save(); x.translate(cx, cy); x.scale(sx, sy);
+    x.lineCap = "round"; x.lineJoin = "round";
+    x.strokeStyle = gold; x.globalAlpha = .95; x.lineWidth = 6;
+    x.beginPath(); x.arc(0, 0, 168, 0.02, Math.PI / 2 - 0.02); x.stroke();
+    x.strokeStyle = soft; x.globalAlpha = .8; x.lineWidth = 3;
+    x.beginPath(); x.arc(0, 0, 214, 0.08, Math.PI / 2 - 0.08); x.stroke();
+    x.globalAlpha = .9; x.strokeStyle = gold; x.lineWidth = 3.6;
+    x.beginPath();
+    x.moveTo(0, 300);
+    x.bezierCurveTo(26, 214, 96, 176, 186, 172);
+    x.bezierCurveTo(126, 150, 108, 96, 120, 40);
+    x.stroke();
+    for (var i = 0; i < 4; i++){
+      var px = 44 + i * 0.9 * 46, py = 268 - i * 0.9 * 52;
+      x.save(); x.translate(px, py); x.rotate(-0.95 + i * 0.22);
+      x.globalAlpha = .5; x.fillStyle = gold;
+      x.beginPath(); x.ellipse(0, 0, 30, 12, 0, 0, Math.PI * 2); x.fill();
+      x.restore();
+    }
+    x.globalAlpha = .95; x.fillStyle = gold;
+    certStarPath(x, 84, 84, 58, 8, 0.46); x.fill();
+    x.globalAlpha = .9; x.fillStyle = soft;
+    certStarPath(x, 84, 84, 26, 8, 0.46); x.fill();
+    x.globalAlpha = 1;
+    x.restore();
+  }
+
   function drawCert(){
     if (!AN_CERT) { AN_CERT = 1; an("cert"); }
     var c = $("cert-canvas"), W = 3508, H = 2480;   // A4 landscape @300dpi
     c.width = W; c.height = H;
     var x = c.getContext("2d");
-    x.textAlign = "center"; x.direction = "rtl";
-    var ARF = "-apple-system, 'SF Arabic', 'Segoe UI', Tahoma, sans-serif";
+    var ARF = "Cairo, -apple-system, 'SF Arabic', 'Segoe UI', Tahoma, sans-serif";
     var LAL = "Lalezar, " + ARF;
-    var GOLD = "#C9A227", GOLD2 = "#E7C86B", MAROON = "#8A2E3B", INK = "#2A2418";
+    var GOLD = "#C9A227", GOLD2 = "#EFD79A", MAROON = "#8A2E3B", INK = "#2A2418", SOFT = "#B08A2E";
+    var tier = certTier(cert.stars || 1);
+    x.textAlign = "center"; x.direction = "rtl";
 
     // ---------- paper ----------
-    var bg = x.createRadialGradient(W/2, H*0.35, 300, W/2, H*0.5, H*1.05);
-    bg.addColorStop(0, "#FFFDF7"); bg.addColorStop(0.6, "#FBF5E7"); bg.addColorStop(1, "#F3EAD5");
+    var bg = x.createRadialGradient(W / 2, H * 0.34, 240, W / 2, H * 0.52, H * 1.12);
+    bg.addColorStop(0, "#FFFDF8"); bg.addColorStop(0.55, "#FCF7EA"); bg.addColorStop(1, "#F2E8D2");
     x.fillStyle = bg; x.fillRect(0, 0, W, H);
 
-    // subtle pattern: fine dots + soft corner blooms
-    x.globalAlpha = 0.055; x.fillStyle = "#8A6A2F";
-    for (var py = 90; py < H; py += 46){
-      for (var px = 90; px < W; px += 46){ x.beginPath(); x.arc(px, py, 2.1, 0, Math.PI*2); x.fill(); }
+    // faint eight-point lattice
+    x.save(); x.globalAlpha = 0.05; x.fillStyle = "#8A6A2F";
+    for (var gy = 150, row = 0; gy < H; gy += 168, row++){
+      for (var gx = 150; gx < W; gx += 168){
+        certStarPath(x, gx + (row % 2 ? 84 : 0), gy, 11, 8, 0.5); x.fill();
+      }
     }
-    x.globalAlpha = 1;
+    x.restore();
 
     // ---------- frames ----------
     var fg = x.createLinearGradient(0, 0, W, H);
-    fg.addColorStop(0, GOLD); fg.addColorStop(.5, GOLD2); fg.addColorStop(1, GOLD);
-    x.strokeStyle = fg; x.lineWidth = 7;                       // thin gold outer
-    roundRect(x, 62, 62, W-124, H-124, 10); x.stroke();
-    x.lineWidth = 22;                                          // gold band
-    roundRect(x, 104, 104, W-208, H-208, 14); x.stroke();
-    x.strokeStyle = "#B08A2E"; x.lineWidth = 4; x.globalAlpha = .8;
-    roundRect(x, 156, 156, W-312, H-312, 8); x.stroke();       // inner frame
+    fg.addColorStop(0, "#B8891F"); fg.addColorStop(.35, GOLD2); fg.addColorStop(.62, GOLD); fg.addColorStop(1, "#B8891F");
+    x.strokeStyle = fg; x.lineWidth = 6;
+    roundRect(x, 70, 70, W - 140, H - 140, 14); x.stroke();
+    x.lineWidth = 26;
+    roundRect(x, 116, 116, W - 232, H - 232, 20); x.stroke();
+    x.strokeStyle = SOFT; x.lineWidth = 4; x.globalAlpha = .85;
+    roundRect(x, 172, 172, W - 344, H - 344, 10); x.stroke();
+    x.strokeStyle = MAROON; x.lineWidth = 2; x.globalAlpha = .28;
+    roundRect(x, 200, 200, W - 400, H - 400, 8); x.stroke();
     x.globalAlpha = 1;
 
-    cornerOrn(x, 210, 210, 1, 1, GOLD, GOLD2);
-    cornerOrn(x, W-210, 210, -1, 1, GOLD, GOLD2);
-    cornerOrn(x, 210, H-210, 1, -1, GOLD, GOLD2);
-    cornerOrn(x, W-210, H-210, -1, -1, GOLD, GOLD2);
+    certCorner(x, 250, 250, 1, 1, GOLD, GOLD2);
+    certCorner(x, W - 250, 250, -1, 1, GOLD, GOLD2);
+    certCorner(x, 250, H - 250, 1, -1, GOLD, GOLD2);
+    certCorner(x, W - 250, H - 250, -1, -1, GOLD, GOLD2);
 
-    // section colour band
-    var accC = (cert.sec && cert.sec.accent) || "#C9A227";
-    x.fillStyle = accC; x.globalAlpha = .9;
-    roundRect(x, 250, 205, W-500, 16, 8); x.fill();
-    x.globalAlpha = 1;
+    // ---------- brand ----------
+    var lx = W / 2, ly = 330, ls = 104;
+    var lg = x.createLinearGradient(lx - ls, ly - ls, lx + ls, ly + ls);
+    lg.addColorStop(0, "#FFF0CC"); lg.addColorStop(.55, "#F6CC79"); lg.addColorStop(1, "#E9B14B");
+    x.save();
+    x.shadowColor = "rgba(140,105,35,.28)"; x.shadowBlur = 34; x.shadowOffsetY = 10;
+    x.fillStyle = lg; roundRect(x, lx - ls, ly - ls, ls * 2, ls * 2, 40); x.fill();
+    x.restore();
+    x.strokeStyle = "rgba(255,255,255,.92)"; x.lineWidth = 5;
+    roundRect(x, lx - ls + 9, ly - ls + 9, ls * 2 - 18, ls * 2 - 18, 33); x.stroke();
+    x.fillStyle = "#7A5316"; x.font = "400 126px " + LAL;
+    x.fillText("ك", lx, ly + 48);
 
-    // ---------- logo ----------
-    var lx = W/2, ly = 320, ls = 118;
-    var lg = x.createLinearGradient(lx-ls, ly-ls, lx+ls, ly+ls);
-    lg.addColorStop(0, "#FFEFC6"); lg.addColorStop(.55, "#F7CE79"); lg.addColorStop(1, "#EBB44E");
-    x.fillStyle = lg; roundRect(x, lx-ls, ly-ls, ls*2, ls*2, 42); x.fill();
-    x.strokeStyle = "rgba(255,255,255,.9)"; x.lineWidth = 6; roundRect(x, lx-ls+8, ly-ls+8, ls*2-16, ls*2-16, 36); x.stroke();
-    x.fillStyle = "#7A5316"; x.font = "900 132px " + LAL;
-    x.fillText("ك", lx, ly + 52);
-
-    x.fillStyle = "#6B5A33"; x.font = "700 62px " + LAL;
-    x.fillText("كلماتي · إنجليزي وعربي", lx, ly + 250);
+    x.fillStyle = "#6B5A33"; x.font = "400 56px " + LAL;
+    x.fillText("كلماتي · تعلّم وألعب", lx, ly + 236);
 
     // ---------- title ----------
-    x.fillStyle = MAROON; x.font = "400 250px " + LAL;
-    x.fillText("شهادة إتمام", W/2, 830);
-    x.strokeStyle = GOLD; x.lineWidth = 5;
-    x.beginPath(); x.moveTo(W/2-760, 880); x.lineTo(W/2+760, 880); x.stroke();
-    x.fillStyle = GOLD; x.beginPath(); x.arc(W/2, 880, 13, 0, Math.PI*2); x.fill();
+    x.fillStyle = MAROON; x.font = "400 214px " + LAL;
+    x.fillText("شهادة إنجاز", W / 2, 738);
 
-    // ---------- name ----------
+    var rl = x.createLinearGradient(W / 2 - 880, 0, W / 2 - 130, 0);
+    rl.addColorStop(0, "rgba(201,162,39,0)"); rl.addColorStop(1, GOLD);
+    x.strokeStyle = rl; x.lineWidth = 5;
+    x.beginPath(); x.moveTo(W / 2 - 880, 792); x.lineTo(W / 2 - 130, 792); x.stroke();
+    var rr2 = x.createLinearGradient(W / 2 + 880, 0, W / 2 + 130, 0);
+    rr2.addColorStop(0, "rgba(201,162,39,0)"); rr2.addColorStop(1, GOLD);
+    x.strokeStyle = rr2;
+    x.beginPath(); x.moveTo(W / 2 + 880, 792); x.lineTo(W / 2 + 130, 792); x.stroke();
+    x.fillStyle = GOLD; x.save(); x.translate(W / 2, 792); x.rotate(Math.PI / 4); x.fillRect(-13, -13, 26, 26); x.restore();
+
+    // ---------- granted to ----------
+    x.fillStyle = "#8A7A54"; x.font = "700 54px " + ARF;
+    x.fillText("تُمنح هذه الشهادة إلى", W / 2, 898);
+
+    // ---------- name (auto-fits any length) ----------
     var name = ($("cert-name").value || "").trim() || "اسم الطفل";
-    x.fillStyle = "#241E12"; x.font = "900 200px " + ARF;
-    x.fillText(name, W/2, 1140);
-    x.strokeStyle = "#D8C79A"; x.lineWidth = 6;
-    x.beginPath(); x.moveTo(W/2-900, 1195); x.lineTo(W/2+900, 1195); x.stroke();
+    certFit(x, name, 2400, 200, 88, function(s){ return "900 " + s + "px " + ARF; });
+    x.fillStyle = "#241E12";
+    x.fillText(name, W / 2, 1096);
+
+    var nw = Math.min(Math.max(x.measureText(name).width + 240, 900), 2520);
+    var ul = x.createLinearGradient(W / 2 - nw / 2, 0, W / 2 + nw / 2, 0);
+    ul.addColorStop(0, "rgba(201,162,39,0)"); ul.addColorStop(.5, GOLD); ul.addColorStop(1, "rgba(201,162,39,0)");
+    x.strokeStyle = ul; x.lineWidth = 6;
+    x.beginPath(); x.moveTo(W / 2 - nw / 2, 1148); x.lineTo(W / 2 + nw / 2, 1148); x.stroke();
 
     // ---------- body ----------
     var secAr = cert.sec ? cert.sec.ar : "";
-    var words = cert.total || 12;
-    x.fillStyle = INK; x.font = "700 92px " + ARF;
-    x.fillText("أتمّ قسم «" + secAr + "» وتعلّم " + arNum(words) + " كلمة، وجمع " + arNum(cert.stars) + " " +
-               (cert.stars === 1 ? "نجمة" : "نجوم"), W/2, 1330);
+    var body = "لإتمام قسم «" + secAr + "» بنتيجة " + arNum(cert.score || 0) + " من " + arNum(cert.total || 0);
+    certFit(x, body, 2700, 84, 58, function(s){ return "700 " + s + "px " + ARF; });
+    x.fillStyle = INK;
+    x.fillText(body, W / 2, 1266);
 
-    var doneSecs = SECTIONS.filter(function(ss){ return store[ss.id] && (store[ss.id].correct || 0) >= 8; })
-                          .map(function(ss){ return ss.ar; });
+    // ---------- medal ----------
+    var my = 1450;
+    if ((cert.stars || 0) >= 3){
+      crownShape(x, W / 2, my, 300, tier.a, tier.b);
+    } else {
+      x.save();
+      x.shadowColor = "rgba(140,105,35,.25)"; x.shadowBlur = 30; x.shadowOffsetY = 8;
+      var sg2 = x.createLinearGradient(W / 2, my - 118, W / 2, my + 118);
+      sg2.addColorStop(0, tier.a); sg2.addColorStop(1, tier.b);
+      certStarPath(x, W / 2, my, 118, 5, 0.45);
+      x.fillStyle = sg2; x.fill();
+      x.restore();
+      x.strokeStyle = "rgba(255,255,255,.8)"; x.lineWidth = 5;
+      certStarPath(x, W / 2, my, 96, 5, 0.45); x.stroke();
+    }
+    x.fillStyle = tier.ink; x.font = "700 50px " + ARF;
+    x.fillText(tier.label, W / 2, my + 190);
+
+    for (var s3 = 0; s3 < 3; s3++) drawStar(x, W / 2 + (s3 - 1) * 190, my + 292, 62, s3 < (cert.stars || 0));
+
+    // ---------- sections this child has finished ----------
+    var doneSecs = SECTIONS.filter(function(ss){ return store[ss.id] && (store[ss.id].stars || 0) > 0; })
+                           .map(function(ss){ return ss.ar; });
     if (doneSecs.length > 1){
-      x.fillStyle = "#5A4B28"; x.font = "700 66px " + ARF;
-      x.fillText("الأقسام المكتملة: " + doneSecs.join(" · "), W/2, 1450);
+      var line = "أقسام أتمّها: " + doneSecs.join(" · ");
+      certFit(x, line, 2500, 58, 40, function(s){ return "700 " + s + "px " + ARF; });
+      x.fillStyle = "#5A4B28";
+      x.fillText(line, W / 2, my + 430);
     }
 
-    // ---------- stars ----------
-    var sy2 = doneSecs.length > 1 ? 1660 : 1580;
-    for (var st2 = 0; st2 < 3; st2++){
-      drawStar(x, W/2 + (st2 - 1) * 230, sy2, 92, st2 < cert.stars);
-    }
+    // ---------- bottom row ----------
+    var by = 2120;
 
-    // ---------- signature (handwritten style) ----------
-    var sx2 = 900, sy3 = 1990;
-    x.save();
-    x.translate(sx2, sy3); x.rotate(-0.05);
-    x.fillStyle = "#22314F"; x.font = "400 150px " + LAL;
+    // signature (right)
+    var sx2 = W - 700;
+    x.save(); x.translate(sx2, by); x.rotate(-0.045);
+    x.fillStyle = "#22314F"; x.font = "400 128px " + LAL;
     x.fillText("كلماتي", 0, 0);
     x.restore();
-    x.strokeStyle = "#8A8272"; x.lineWidth = 4;
-    x.beginPath(); x.moveTo(sx2-330, sy3+40); x.lineTo(sx2+330, sy3+40); x.stroke();
-    x.fillStyle = "#4A3A16"; x.font = "700 60px " + ARF;
-    x.fillText("التوقيع", sx2, sy3+140);
-    var d = new Date();
-    x.fillStyle = "#4A3A16"; x.font = "700 58px " + ARF;
-    x.fillText("التاريخ: " + arNum(d.getDate()) + " " + AR_MONTHS[d.getMonth()] + " " + arNum(d.getFullYear()), sx2, sy3+230);
+    x.strokeStyle = "#B9AE92"; x.lineWidth = 3;
+    x.beginPath(); x.moveTo(sx2 - 300, by + 34); x.lineTo(sx2 + 300, by + 34); x.stroke();
+    x.fillStyle = "#4A3A16"; x.font = "700 46px " + ARF;
+    x.fillText("تعلّم وألعب", sx2, by + 108);
 
-    // ---------- gold seal (bottom right) ----------
-    var ex = W - 800, ey = 1930, er = 235;
+    // date (left)
+    var dx = 700;
+    var d = new Date();
+    x.fillStyle = "#4A3A16"; x.font = "700 52px " + ARF;
+    x.fillText(arNum(d.getDate()) + " " + AR_MONTHS[d.getMonth()] + " " + arNum(d.getFullYear()), dx, by + 6);
+    x.strokeStyle = "#B9AE92"; x.lineWidth = 3;
+    x.beginPath(); x.moveTo(dx - 300, by + 34); x.lineTo(dx + 300, by + 34); x.stroke();
+    x.fillStyle = "#6B5A33"; x.font = "700 46px " + ARF;
+    x.fillText("التاريخ", dx, by + 108);
+
+    // gold seal (centre)
+    var ex = W / 2, ey = 2072, er = 145;
     x.save();
-    var sg = x.createRadialGradient(ex-70, ey-80, 40, ex, ey, er);
+    var sg = x.createRadialGradient(ex - 50, ey - 60, 30, ex, ey, er);
     sg.addColorStop(0, "#FFF6DC"); sg.addColorStop(.5, GOLD2); sg.addColorStop(1, GOLD);
-    x.beginPath(); x.arc(ex, ey, er, 0, Math.PI*2);
+    x.beginPath(); x.arc(ex, ey, er, 0, Math.PI * 2);
     x.fillStyle = sg;
-    x.shadowColor = "rgba(90,70,20,.35)"; x.shadowBlur = 46; x.shadowOffsetY = 16;
+    x.shadowColor = "rgba(90,70,20,.3)"; x.shadowBlur = 40; x.shadowOffsetY = 12;
     x.fill();
     x.shadowColor = "transparent";
-    x.strokeStyle = "rgba(255,255,255,.9)"; x.lineWidth = 10;
-    x.beginPath(); x.arc(ex, ey, er-34, Math.PI*0.1, Math.PI*1.0); x.stroke();
-    x.strokeStyle = "rgba(120,90,30,.5)"; x.lineWidth = 10;
-    x.beginPath(); x.arc(ex, ey, er-34, Math.PI*1.1, Math.PI*2.0); x.stroke();
-    x.strokeStyle = "#8A6A20"; x.lineWidth = 5;
-    x.beginPath(); x.arc(ex, ey, er-78, 0, Math.PI*2); x.stroke();
-    x.fillStyle = "#6E5418"; x.font = "400 150px " + LAL;
-    x.fillText("ك", ex, ey + 54);
-    x.font = "700 40px " + ARF;
-    x.fillText("معتمد", ex, ey + 140);
+    x.strokeStyle = "rgba(255,255,255,.9)"; x.lineWidth = 9;
+    x.beginPath(); x.arc(ex, ey, er - 26, Math.PI * 0.1, Math.PI * 1.0); x.stroke();
+    x.strokeStyle = "rgba(120,90,30,.5)"; x.lineWidth = 9;
+    x.beginPath(); x.arc(ex, ey, er - 26, Math.PI * 1.1, Math.PI * 2.0); x.stroke();
+    x.strokeStyle = "#8A6A20"; x.lineWidth = 4;
+    x.beginPath(); x.arc(ex, ey, er - 58, 0, Math.PI * 2); x.stroke();
+    x.fillStyle = "#6E5418"; x.font = "400 118px " + LAL;
+    x.fillText("ك", ex, ey + 40);
+    x.font = "700 34px " + ARF;
+    x.fillText("معتمد", ex, ey + 96);
     x.restore();
 
-    // ---------- serial + footer ----------
-    x.fillStyle = "#7A6B45"; x.font = "600 46px " + ARF;
-    x.direction = "ltr"; x.textAlign = "left";
-    x.fillText("KM-" + d.getFullYear() + "-" + ("0000" + (cert.serial || 1)).slice(-4), 230, H-200);
-    x.textAlign = "center";
-    x.direction = "rtl";
+    // ---------- serial ----------
+    x.save();
+    x.direction = "ltr"; x.textAlign = "center";
+    x.fillStyle = "#8A7A54"; x.font = "600 38px " + ARF;
+    x.fillText("KM-" + d.getFullYear() + "-" + ("0000" + (cert.serial || 1)).slice(-4), W / 2, 2280);
+    x.restore();
+    x.textAlign = "center"; x.direction = "rtl";
   }
 
   function openCert(){
